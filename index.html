@@ -6,22 +6,15 @@
   <meta name="theme-color" content="#f5f6f3" />
   <meta name="description" content="AI 智汇图鉴：2026 前沿 AI 时事、国产大模型国内直连站、开源工具资源库、选型矩阵与全球权威榜单导航。" />
   <title>AI 智汇图鉴 · 前沿时事、国内资源与权威榜单</title>
-  <link rel="icon" href="./assets/images/workbuddy-mark.png" type="image/png" />
-  <link rel="stylesheet" href="./styles.css?v=20261207c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%20fill%3D%22none%22%20stroke%3D%22%2312181c%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2225%22%20height%3D%2227%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M7%208h9M7%2012h6m-5%205h3m-3%204h2M8%2030v2h19%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2222%22%20r%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22m26%2019-2%204-4%202%202-4%204-2Z%22%20fill%3D%22%2312181c%22%2F%3E%3C%2Fsvg%3E" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css?v=20261207d" />
 </head>
 <body>
   <header class="topbar" id="site-topbar">
     <div class="container topbar-inner">
       <div class="topbar-left">
-        <a class="brand" href="#top" id="brand-home" aria-label="AI 智汇图鉴首页">
-          <svg class="brand-emblem" width="34" height="34" viewBox="0 0 38 38" fill="none" aria-hidden="true">
-            <rect x="1.5" y="1.5" width="35" height="35" rx="9" stroke="currentColor" stroke-width="1.5" />
-            <rect x="4.8" y="4.8" width="28.4" height="28.4" rx="6" stroke="currentColor" stroke-opacity="0.24" stroke-width="0.9" />
-            <path d="M8.5 25.5L14.2 14.5L19 21L23.8 12.8L29.5 25.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="14.2" cy="14.5" r="2.2" fill="var(--seal)" />
-            <circle cx="23.8" cy="12.8" r="2.2" fill="var(--accent-vivid)" />
-            <circle cx="19" cy="21" r="1.6" fill="var(--cobalt)" />
-          </svg>
+        <a class="brand" href="#archive" id="brand-home" aria-label="AI 智汇图鉴首页">
+          <svg class="brand-emblem" width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="25" height="27" rx="4"/><path d="M7 8h9M7 12h6m-5 5h3m-3 4h2M8 30v2h19"/><circle cx="23" cy="22" r="8" fill="var(--surface, #fff)"/><path d="m26 19-2 4-4 2 2-4 4-2Z" fill="currentColor"/></svg>
           <span class="brand-text">
             <span class="brand-title">AI 智汇图鉴</span>
             <span class="brand-edition mono">2026.12</span>
@@ -29,35 +22,35 @@
         </a>
 
         <nav class="topbar-nav" id="view-switcher" role="tablist" aria-label="主视图">
-          <button type="button" class="view-tab active" data-view="archive" role="tab" aria-selected="true">
+          <button type="button" class="view-tab active" data-view="archive" role="tab" aria-controls="view-stage" aria-selected="true">
             <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <rect x="3" y="3" width="6" height="6" rx="1.3" /><rect x="11" y="3" width="6" height="6" rx="1.3" />
               <rect x="3" y="11" width="6" height="6" rx="1.3" /><rect x="11" y="11" width="6" height="6" rx="1.3" />
             </svg>
             <span>图鉴档案</span>
           </button>
-          <button type="button" class="view-tab" data-view="news" role="tab" aria-selected="false">
+          <button type="button" class="view-tab" data-view="news" role="tab" aria-controls="view-stage" aria-selected="false">
             <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <circle cx="10" cy="10" r="2.2" />
               <path d="M6.4 13.6a5.1 5.1 0 0 1 0-7.2M13.6 6.4a5.1 5.1 0 0 1 0 7.2M3.9 16.1a8.6 8.6 0 0 1 0-12.2M16.1 3.9a8.6 8.6 0 0 1 0 12.2" stroke-linecap="round" />
             </svg>
             <span>AI 时事</span>
           </button>
-          <button type="button" class="view-tab" data-view="vault" role="tab" aria-selected="false">
+          <button type="button" class="view-tab" data-view="vault" role="tab" aria-controls="view-stage" aria-selected="false">
             <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <path d="M4.5 4.2C4.5 3.5 5.1 3 5.8 3H15.5V16.8H5.8C5.1 16.8 4.5 16.2 4.5 15.5V4.2Z" />
               <path d="M4.5 14H15.5" />
             </svg>
             <span>资源库</span>
           </button>
-          <button type="button" class="view-tab" data-view="matrix" role="tab" aria-selected="false">
+          <button type="button" class="view-tab" data-view="matrix" role="tab" aria-controls="view-stage" aria-selected="false">
             <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <rect x="3" y="4" width="14" height="12" rx="1.8" />
               <path d="M3 8.5H17M8.5 8.5V16" />
             </svg>
             <span>选型矩阵</span>
           </button>
-          <button type="button" class="view-tab" data-view="benchmarks" role="tab" aria-selected="false">
+          <button type="button" class="view-tab" data-view="benchmarks" role="tab" aria-controls="view-stage" aria-selected="false">
             <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <path d="M6 3.5H14V8.5C14 10.7 12.2 12.5 10 12.5C7.8 12.5 6 10.7 6 8.5V3.5Z" />
               <path d="M6 5H3.8C3.8 7.5 4.6 8.8 6 9M14 5H16.2C16.2 7.5 15.4 8.8 14 9M10 12.5V16.2M7 16.5H13" stroke-linecap="round" stroke-linejoin="round" />
@@ -69,16 +62,16 @@
 
       <div class="topbar-right">
         <button id="cmd-trigger-btn" class="ghost-btn cmd-trigger-btn" type="button" title="全局检索 (Ctrl+K / ⌘K)" aria-label="全局检索">
-          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
             <circle cx="8.8" cy="8.8" r="5.5" />
             <path d="M13.2 13.2L16.8 16.8" stroke-linecap="round" />
           </svg>
-          <span class="cmd-placeholder">检索时事、国模、榜单…</span>
+          <span class="cmd-placeholder">搜索全站</span>
           <kbd class="mono cmd-kbd">⌘K</kbd>
         </button>
 
         <button id="nav-saved-btn" class="ghost-btn saved-btn" type="button" title="查看我的收藏" aria-label="我的收藏">
-          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
             <path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round" />
           </svg>
           <span class="count-num hidden" id="saved-count-badge">0</span>
@@ -103,95 +96,65 @@
     <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
   </header>
 
-  <div class="ticker-bar" id="ticker-bar" aria-label="AI 实时脉冲快讯">
+  <div class="ticker-bar hidden" id="ticker-bar" aria-label="AI 快讯">
     <div class="container ticker-inner">
       <span class="ticker-badge">
         <span class="live-dot" aria-hidden="true"></span>
-        <span>AI 脉冲</span>
+        <span>快讯</span>
       </span>
       <div class="ticker-viewport">
         <div class="ticker-track" id="ticker-track"></div>
       </div>
-      <button type="button" class="ticker-more" id="ticker-to-news">全部快报 →</button>
+      <button type="button" class="ticker-more" id="ticker-pause" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path id="ticker-pause-icon" d="M7 5v10m6-10v10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="ticker-pause-text">暂停滚动</span>
+      </button>
     </div>
   </div>
 
   <div class="container page-wrap" id="top">
-    <!-- Editorial Bento Spotlight (Archive View Hero) -->
-    <section class="bento-spotlight" id="bento-spotlight" aria-label="本期焦点与精选福利">
-      <article class="bento-card bento-featured" id="bento-featured" data-spotlight-card>
-        <div class="spotlight-glow" aria-hidden="true"></div>
-        <div class="bento-featured-top">
-          <span class="seal-pill" id="bento-kicker">今日焦点 · 2026-12-07</span>
-          <span class="mono bento-issue" id="bento-issue">ISSUE 2026.12</span>
+    <section id="hero-workbench" class="hero-workbench" aria-labelledby="hero-title">
+      <div class="hero-feature">
+        <p class="hero-edition"><time datetime="2026-12-07">2026.12.07</time> <span>核验版</span></p>
+        <h1 id="hero-title"><span>在国内选 AI 模型和工具：</span><span>先看能不能用，</span><span>再看价格和效果</span></h1>
+        <p class="hero-summary">面向国内学生与开发者的可核验 AI 选型档案。区分事件与核验日期，标明来源类型，30 秒直达官方申请与计费页。</p>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="#matrix/domestic-api" data-hero-route="matrix/domestic-api">找国内可用 API <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#matrix/tools" data-hero-route="matrix/tools">选编程工具</a>
+          <a class="btn btn-ghost" href="#news" data-hero-route="news">看本周三件事</a>
         </div>
-        <h1 class="bento-headline" id="bento-headline">加载中…</h1>
-        <p class="bento-summary" id="bento-summary"></p>
-        <div class="bento-featured-foot">
-          <button type="button" class="btn btn-ink" id="bento-read-btn">
-            <span>展开深度拆解</span>
-            <span aria-hidden="true">→</span>
-          </button>
-          <div class="bento-metrics" id="bento-metrics">
-            <div class="mini-kpi">
-              <strong class="mono" data-count-to="24">0</strong>
-              <span>精选档案</span>
-            </div>
-            <div class="mini-kpi">
-              <strong class="mono" data-count-to="12">0</strong>
-              <span>纯粹时事</span>
-            </div>
-            <div class="mini-kpi">
-              <strong class="mono" data-count-to="20">0</strong>
-              <span>直连资源</span>
-            </div>
-            <div class="mini-kpi">
-              <strong class="mono" data-count-to="7">0</strong>
-              <span>权威榜单</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <div class="bento-side">
-        <section class="bento-card bento-pulse" data-spotlight-card aria-label="近期关键脉搏">
-          <div class="spotlight-glow" aria-hidden="true"></div>
-          <div class="bento-side-head">
-            <h2>近期关键脉搏</h2>
-            <button type="button" class="inline-link" id="pulse-open-news">全部时事 ↗</button>
-          </div>
-          <ul class="pulse-list" id="bento-pulse-list"></ul>
-        </section>
-
-        <section class="bento-card bento-workbuddy" data-spotlight-card aria-label="WorkBuddy 2,000 积分专属福利">
-          <div class="spotlight-glow" aria-hidden="true"></div>
-          <div class="wb-head">
-            <img src="./assets/images/workbuddy-mark.png" width="32" height="32" alt="WorkBuddy" class="wb-icon" />
-            <div>
-              <div class="wb-title-row">
-                <h2>WorkBuddy 专属福利</h2>
-                <span class="wb-chip">2,000 积分</span>
-              </div>
-              <p class="wb-desc">受邀下载并在电脑端完成首条对话立得 2,000 积分（截至 12/31）</p>
-            </div>
-          </div>
-          <div class="wb-actions">
-            <a class="btn btn-accent" href="https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89" target="_blank" rel="noopener noreferrer">
-              <span>专属链接下载</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a class="btn btn-ghost" href="https://jasonsomelike.github.io/workbuddy-guide/" target="_blank" rel="noopener noreferrer">
-              <span>四步指南 ↗</span>
-            </a>
-            <button type="button" class="btn btn-ghost" id="wb-copy-btn">复制邀请</button>
-          </div>
-        </section>
+        <dl class="hero-stats">
+          <div><dt>国内 API</dt><dd class="mono" data-stat="domesticApis">8</dd></div>
+          <div><dt>档案</dt><dd class="mono" data-stat="entries">24</dd></div>
+          <div><dt>时事</dt><dd class="mono" data-stat="newsStream">12</dd></div>
+          <div><dt>资源</dt><dd class="mono" data-stat="vault">20</dd></div>
+          <div><dt>榜单</dt><dd class="mono" data-stat="boards">7</dd></div>
+        </dl>
       </div>
+      <section class="weekly" aria-labelledby="weekly-title">
+        <h2 id="weekly-title">本周最值得核对的 3 件事</h2>
+        <ol id="weekly-list">
+          <li><a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" data-open-entry="openai-anthropic-quantum-safety"><span class="weekly-meta"><time datetime="2026-12-05">2026-12-05</time><span class="source-type">官方发布</span></span><strong>OpenAI 与 Anthropic 呼吁加快后量子密码迁移。</strong></a></li>
+          <li><a href="https://github.com/QwenLM/Qwen4" data-open-entry="qwen4-35b-a3b-open"><span class="weekly-meta"><time datetime="2026-12-04">2026-12-04</time><span class="source-type">官方发布</span></span><strong>Qwen4-35B-A3B 开放权重，自部署前先算显存。</strong></a></li>
+          <li><a href="https://www.minimax.cn/blog/m4" data-open-entry="minimax-m4-release"><span class="weekly-meta"><time datetime="2026-12-04">2026-12-04</time><span class="source-type">官方发布</span></span><strong>MiniMax M4 公布技术报告与国内 API 价格，权重待发布。</strong></a></li>
+        </ol>
+      </section>
     </section>
 
+    <section class="static-quick" id="static-api" aria-labelledby="static-api-title">
+      <h2 id="static-api-title">国内常用 API 速查</h2>
+      <p>打开控制台注册，按所选模型核对实时价格与账户额度。</p>
+      <ul>
+        <li><strong>DeepSeek 官方 API</strong><a class="btn btn-ghost" href="https://platform.deepseek.com/" target="_blank" rel="noopener noreferrer">申请入口 ↗</a><a class="btn btn-ghost" href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noopener noreferrer">价格与规则 ↗</a></li>
+        <li><strong>硅基流动 SiliconFlow</strong><a class="btn btn-ghost" href="https://cloud.siliconflow.cn/" target="_blank" rel="noopener noreferrer">申请入口 ↗</a><a class="btn btn-ghost" href="https://www.siliconflow.cn/pricing" target="_blank" rel="noopener noreferrer">价格与规则 ↗</a></li>
+        <li><strong>阿里云百炼（通义千问）</strong><a class="btn btn-ghost" href="https://bailian.console.aliyun.com/" target="_blank" rel="noopener noreferrer">申请入口 ↗</a><a class="btn btn-ghost" href="https://help.aliyun.com/zh/model-studio/model-pricing" target="_blank" rel="noopener noreferrer">价格与规则 ↗</a></li>
+        <li><strong>魔搭社区 ModelScope</strong><a class="btn btn-ghost" href="https://modelscope.cn/my/myaccesstoken" target="_blank" rel="noopener noreferrer">申请入口 ↗</a><a class="btn btn-ghost" href="https://www.modelscope.cn/docs/model-service/API-Inference/intro" target="_blank" rel="noopener noreferrer">价格与规则 ↗</a></li>
+        <li><strong>火山方舟（字节豆包）</strong><a class="btn btn-ghost" href="https://console.volcengine.com/ark/" target="_blank" rel="noopener noreferrer">申请入口 ↗</a><a class="btn btn-ghost" href="https://docs.volcengine.com/docs/ark/model-pricing?__ssrDirect=true&amp;lang=zh" target="_blank" rel="noopener noreferrer">价格与规则 ↗</a></li>
+      </ul>
+    </section>
     <!-- Main Workspace Shell -->
     <div class="app-shell" id="app-shell">
-      <aside class="sidebar" id="sidebar" aria-label="分类筛选">
+      <aside class="sidebar" id="sidebar" hidden aria-label="分类筛选">
         <div class="sidebar-card">
           <div class="sidebar-heading">
             <span id="sidebar-title">档案分类</span>
@@ -204,28 +167,28 @@
           <div class="sidebar-note-title">阅读与查榜技巧</div>
           <ul class="sidebar-tips">
             <li>按 <kbd class="mono">⌘K</kbd> 或 <kbd class="mono">Ctrl+K</kbd> 秒搜全站</li>
-            <li>点任意卡片打开居中阅读弹窗</li>
+            <li>打开档案标题可深读和分享</li>
             <li>弹窗内支持 <kbd class="mono">←</kbd> <kbd class="mono">→</kbd> 连续翻篇</li>
           </ul>
         </div>
       </aside>
 
       <main class="workspace" id="workspace">
-        <div class="workspace-bar" id="workspace-bar">
+        <div class="workspace-bar" id="workspace-bar" hidden>
           <div class="workspace-bar-left">
             <div class="mobile-cat-wrap" id="mobile-cat-wrap">
               <button type="button" class="ghost-btn mobile-cat-btn" id="mobile-cat-btn" aria-expanded="false" aria-controls="mobile-cat-menu">
                 <span id="mobile-cat-label">全部档案</span>
-                <svg class="icon-xs" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <svg class="icon-xs" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
                   <path d="M4.2 6.2L8 10L11.8 6.2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
               <div class="dropdown-menu hidden" id="mobile-cat-menu" role="menu"></div>
             </div>
 
-            <button type="button" class="freshness-pill" id="freshness-pill" title="点击仅看今日上新 / 恢复全部">
+            <button type="button" class="freshness-pill" id="freshness-pill" title="以本版核验日期为基准，查看最近三个自然日发生的事件" aria-pressed="false">
               <span class="live-dot" aria-hidden="true"></span>
-              <span id="freshness-text">更新至 12-07 · 今日 +5</span>
+              <span id="freshness-text">近 3 日动态</span>
             </button>
           </div>
 
@@ -263,7 +226,7 @@
                   <div class="pop-label">范围</div>
                   <div class="segmented" id="scope-segmented" role="group">
                     <button type="button" class="seg-btn active" data-scope="all">全部</button>
-                    <button type="button" class="seg-btn" data-scope="today">今日上新</button>
+                    <button type="button" class="seg-btn" data-scope="recent">近 3 日动态</button>
                     <button type="button" class="seg-btn" data-scope="saved">我的收藏</button>
                   </div>
                 </div>
@@ -304,7 +267,7 @@
         <div class="active-filter-strip hidden" id="active-filter-strip"></div>
 
         <!-- Primary View Stage -->
-        <section class="view-stage" id="view-stage" aria-live="polite"></section>
+        <section class="view-stage" id="view-stage"></section>
       </main>
     </div>
 
@@ -312,11 +275,10 @@
       <div class="footer-left">
         <span class="footer-brand">AI 智汇图鉴</span>
         <span>·</span>
-        <span>精选 AI 时事、国产模型资源与权威榜单导航（纯静态 JSON 驱动）</span>
+        <span>信息架构参考自群智图鉴（hust-ai-almanac / group-almanac，上游模板采用 MIT License）；本站前端代码、图标与选型内容均独立编写与核验。</span>
       </div>
       <div class="footer-right">
         <a href="https://jasonsomelike.github.io/workbuddy-guide/" target="_blank" rel="noopener noreferrer">WorkBuddy 四步指南 ↗</a>
-        <a href="https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89" target="_blank" rel="noopener noreferrer">2,000 积分专属邀请 ↗</a>
         <a href="https://github.com/Jasonsomelike/ai-almanac" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a>
       </div>
     </footer>
@@ -326,18 +288,19 @@
   <div class="palette-backdrop hidden" id="cmd-palette" role="dialog" aria-modal="true" aria-label="全局检索">
     <div class="palette-box" id="palette-box">
       <div class="palette-input-row">
-        <svg class="icon-md palette-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <svg class="icon-md palette-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
           <circle cx="8.8" cy="8.8" r="5.6" />
           <path d="M13.2 13.2L16.8 16.8" stroke-linecap="round" />
         </svg>
-        <input id="cmd-input" type="text" placeholder="搜索档案、国产模型、API 平台、权威榜单…" autocomplete="off" />
+        <input id="cmd-input" type="search" aria-label="搜索全站" placeholder="搜索档案、国产模型、API 平台、权威榜单…" autocomplete="off" />
         <button id="cmd-clear-btn" class="icon-btn hidden" type="button" aria-label="清空搜索">
-          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
             <path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5" stroke-linecap="round" />
           </svg>
         </button>
-        <button id="cmd-close-btn" class="palette-esc mono" type="button" aria-label="关闭搜索">ESC</button>
+        <button id="cmd-close-btn" class="palette-esc mono" type="button" aria-label="关闭搜索">关闭</button>
       </div>
+      <div class="search-filters" id="search-filters" role="group" aria-label="搜索分类"></div>
       <div class="palette-results" id="cmd-results"></div>
       <div class="palette-foot mono">
         <span>↑↓ 选择</span>
@@ -359,12 +322,12 @@
         </div>
         <div class="reader-top-actions">
           <button type="button" class="icon-btn" id="reader-bookmark-btn" title="收藏此条" aria-label="收藏">
-            <svg class="icon-md" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <svg class="icon-md" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round" />
             </svg>
           </button>
           <button type="button" class="icon-btn" id="reader-close-btn" title="关闭 (Esc)" aria-label="关闭">
-            <svg class="icon-md" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true">
+            <svg class="icon-md" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
               <path d="M5 5L15 15M15 5L5 15" stroke-linecap="round" />
             </svg>
           </button>
@@ -373,10 +336,11 @@
 
       <div class="reader-scroll" id="reader-scroll">
         <h2 class="reader-title" id="reader-title">标题</h2>
+        <p class="reader-date" id="reader-date"></p>
         <p class="reader-summary" id="reader-summary"></p>
 
         <div class="reader-callout hidden" id="reader-caveat">
-          <svg class="icon-sm callout-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg class="icon-sm callout-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
             <path d="M10 3.2L17.4 16.2H2.6L10 3.2Z" stroke-linejoin="round" />
             <path d="M10 8V11.5M10 14H10.01" stroke-linecap="round" />
           </svg>
@@ -409,7 +373,7 @@
           <button type="button" class="ghost-btn btn-xs" id="reader-prev-btn" title="上一篇 (←)">← 上一篇</button>
           <button type="button" class="ghost-btn btn-xs" id="reader-next-btn" title="下一篇 (→)">下一篇 →</button>
         </div>
-        <span class="mono reader-date" id="reader-date"></span>
+        <button type="button" class="btn btn-accent" id="reader-permalink-btn">复制本文链接</button>
         <button type="button" class="ghost-btn" id="reader-share-btn" title="复制为群聊/朋友圈转发摘要">
           <span>复制转发文案</span>
         </button>
@@ -420,7 +384,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./assets/vendor/gsap.min.js" defer></script>
-  <script src="./assets/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="./app.js?v=20261207c" defer></script>
+  <script src="./app.js?v=20261207d" defer></script>
 </body>
 </html>

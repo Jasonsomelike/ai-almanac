@@ -14,7 +14,7 @@ const state = {
   category: "all",
   vaultType: "all",
   newsTrack: "all",
-  matrixTab: "models",
+  matrixTab: "domestic-api",
   matrixScenario: "all",
   layout: "gallery",
   scope: "all",
@@ -25,14 +25,14 @@ const state = {
   readerEntryId: null,
   readerList: [],
   paletteIndex: 0,
+  searchCategory: "all",
+  searchIndex: [],
   paletteItems: [],
   reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
 
-let viewTriggers = [];
 let tickerTween = null;
 let toastTimer = null;
-let progressTrigger = null;
 
 const els = {
   topbar: document.querySelector("#site-topbar"),
@@ -41,15 +41,6 @@ const els = {
   mobileViewSwitcher: document.querySelector("#mobile-view-switcher"),
   readingProgressBar: document.querySelector("#reading-progress-bar"),
   tickerTrack: document.querySelector("#ticker-track"),
-  tickerToNews: document.querySelector("#ticker-to-news"),
-  bentoSpotlight: document.querySelector("#bento-spotlight"),
-  bentoKicker: document.querySelector("#bento-kicker"),
-  bentoHeadline: document.querySelector("#bento-headline"),
-  bentoSummary: document.querySelector("#bento-summary"),
-  bentoReadBtn: document.querySelector("#bento-read-btn"),
-  bentoPulseList: document.querySelector("#bento-pulse-list"),
-  pulseOpenNews: document.querySelector("#pulse-open-news"),
-  wbCopyBtn: document.querySelector("#wb-copy-btn"),
   appShell: document.querySelector("#app-shell"),
   sidebarTitle: document.querySelector("#sidebar-title"),
   sidebarUpdated: document.querySelector("#sidebar-updated"),
@@ -147,10 +138,11 @@ async function copyText(text, successMsg = "已复制到剪贴板") {
   const ta = document.createElement("textarea");
   ta.value = text;
   ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
-  document.body.appendChild(ta);
+  const active = document.activeElement;
+  (document.querySelector("[aria-modal=true]:not(.hidden)") || document.body).appendChild(ta);
   ta.select();
   try {
-    document.execCommand("copy");
+    if (!document.execCommand("copy")) throw new Error("Clipboard unavailable");
     showToast(successMsg);
     return true;
   } catch {
@@ -158,6 +150,7 @@ async function copyText(text, successMsg = "已复制到剪贴板") {
     return false;
   } finally {
     ta.remove();
+    active?.focus({preventScroll:true});
   }
 }
 
@@ -218,7 +211,11 @@ function toggleSave(id) {
   if (state.readerEntryId === id) {
     els.readerBookmarkBtn.classList.toggle("is-saved", state.saved.has(id));
   }
-  renderActiveView(false);
+  if (state.view === "archive" && state.scope === "saved") {
+    renderArchiveView();
+  } else {
+    reflectBookmarks();
+  }
 }
 
 /* Mobile View Switcher Sync */
@@ -229,7 +226,7 @@ function buildMobileNav() {
       const view = btn.dataset.view;
       const label = btn.querySelector("span").textContent;
       const svg = btn.querySelector("svg").outerHTML;
-      return `<button type="button" class="view-tab ${view === state.view ? "active" : ""}" data-view="${view}">${svg}<span>${escapeHtml(label)}</span></button>`;
+      return `<button type="button" class="view-tab ${view === state.view ? "active" : ""}" data-view="${view}" aria-current="false">${svg}<span>${escapeHtml(label)}</span></button>`;
     })
     .join("");
 }
@@ -240,227 +237,127 @@ function syncViewTabs() {
     btn.classList.toggle("active", isActive);
     if (btn.getAttribute("role") === "tab") {
       btn.setAttribute("aria-selected", String(isActive));
+      btn.tabIndex = isActive ? 0 : -1;
+    } else {
+      btn.setAttribute("aria-current", isActive ? "page" : "false");
     }
+  });
+  const activeTab = els.mobileViewSwitcher.querySelector(".active");
+  if (activeTab?.getClientRects().length) {
+    activeTab.scrollIntoView({ inline: "center", block: "nearest", behavior: state.reduceMotion ? "auto" : "smooth" });
+  }
+}
+
+function dateLine(item) {
+  return `事件 <time datetime="${escapeHtml(item.eventDate)}">${escapeHtml(item.eventDate)}</time> · 核验 <time datetime="${escapeHtml(item.verifiedAt)}">${escapeHtml(item.verifiedAt)}</time>`;
+}
+
+function sourcePill(item) {
+  return `<span class="source-type">${escapeHtml(item.sourceType)}</span>`;
+}
+
+function isRecent(item) {
+  const days = (Date.parse(state.data.meta.updatedDate) - Date.parse(item.eventDate)) / 86400000;
+  return days >= 0 && days <= 2;
+}
+
+function externalLink(url, label, style = "btn btn-ghost") {
+  return url ? `<a class="${style}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-stop-card>${escapeHtml(label)} <span aria-hidden="true">↗</span></a>` : "";
+}
+
+function reflectBookmarks() {
+  document.querySelectorAll("[data-save-id], #reader-bookmark-btn").forEach((btn) => {
+    const saved = state.saved.has(btn.dataset.saveId || state.readerEntryId);
+    btn.classList.toggle("is-saved", saved);
+    btn.setAttribute("aria-label", saved ? "取消收藏" : "收藏");
+    btn.setAttribute("aria-pressed", String(saved));
   });
 }
 
-/* GSAP Setup */
-function initGSAPMotion() {
-  if (!hasGSAP()) return;
-  if (window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-  }
-
-  const mm = window.gsap.matchMedia();
-  mm.add(
-    {
-      isDesktop: "(min-width: 1025px)",
-      finePointer: "(hover: hover) and (pointer: fine)",
-      reduceMotion: "(prefers-reduced-motion: reduce)",
-    },
-    (ctx) => {
-      const { finePointer, reduceMotion } = ctx.conditions;
-      state.reduceMotion = reduceMotion;
-
-      if (window.ScrollTrigger && els.readingProgressBar) {
-        if (progressTrigger) progressTrigger.kill();
-        const tween = window.gsap.to(els.readingProgressBar, {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: reduceMotion ? false : 0.15,
-          },
-        });
-        progressTrigger = tween.scrollTrigger;
-      }
-
-      const cleanups = [];
-      if (finePointer && !reduceMotion) {
-        document.querySelectorAll("[data-spotlight-card]").forEach((card) => {
-          const glow = card.querySelector(".spotlight-glow");
-          if (!glow) return;
-          const xTo = window.gsap.quickTo(glow, "x", { duration: 0.35, ease: "power3.out" });
-          const yTo = window.gsap.quickTo(glow, "y", { duration: 0.35, ease: "power3.out" });
-          const onMove = (e) => {
-            const rect = card.getBoundingClientRect();
-            xTo(e.clientX - rect.left);
-            yTo(e.clientY - rect.top);
-          };
-          card.addEventListener("pointermove", onMove);
-          cleanups.push(() => card.removeEventListener("pointermove", onMove));
-        });
-      }
-
-      return () => {
-        cleanups.forEach((fn) => fn());
-      };
-    }
-  );
+function updateProgress() {
+  const distance = document.documentElement.scrollHeight - window.innerHeight;
+  els.readingProgressBar.style.width = `${distance > 0 ? Math.min(window.scrollY / distance, 1) * 100 : 0}%`;
 }
 
-function runHeroIntro() {
-  const counters = document.querySelectorAll("[data-count-to]");
-  if (!hasGSAP() || state.reduceMotion) {
-    counters.forEach((el) => {
-      el.textContent = el.dataset.countTo;
-    });
-    return;
-  }
-
-  const tl = window.gsap.timeline({ defaults: { ease: "power3.out" } });
-  tl.fromTo(
-    ".bento-featured, .bento-pulse, .bento-workbuddy",
-    { y: 18, autoAlpha: 0 },
-    { y: 0, autoAlpha: 1, duration: 0.52, stagger: 0.08, clearProps: "transform,opacity,visibility" }
-  );
-
-  counters.forEach((el) => {
-    const target = Number(el.dataset.countTo || 0);
-    const proxy = { val: 0 };
-    window.gsap.to(proxy, {
-      val: target,
-      duration: 0.85,
-      delay: 0.12,
-      ease: "power2.out",
-      onUpdate: () => {
-        el.textContent = String(Math.round(proxy.val));
-      },
-    });
-  });
-}
+let tickerPaused = false;
 
 function setupTicker() {
-  const items = state.data.spotlight.ticker || [];
-  if (!items.length) return;
-  const renderList = (list) =>
-    list
-      .map(
-        (item) =>
-          `<button type="button" class="ticker-item" data-open-entry="${escapeHtml(item.entryId)}"><span class="ticker-tag">${escapeHtml(item.tag)}</span><span>${escapeHtml(item.text)}</span></button>`
-      )
-      .join("");
+  const ticker = document.querySelector("#ticker-bar");
+  const button = document.querySelector("#ticker-pause");
+  const text = document.querySelector("#ticker-pause-text");
+  const icon = document.querySelector("#ticker-pause-icon");
+  const viewport = els.tickerTrack.parentElement;
+  const group = (clone) => `<div class="ticker-group"${clone ? ' aria-hidden="true" inert' : ""}>
+    ${state.data.spotlight.ticker.map((item) => `<button type="button" class="ticker-item" data-open-entry="${escapeHtml(item.entryId)}"${clone ? ' tabindex="-1" aria-hidden="true"' : ""}>
+      <span class="ticker-tag">${escapeHtml(item.tag)}</span><span>${escapeHtml(item.text)}</span>
+    </button>`).join("")}
+  </div>`;
+  els.tickerTrack.innerHTML = group(false) + group(true);
+  ticker.classList.remove("hidden");
 
-  els.tickerTrack.innerHTML = renderList(items) + renderList(items);
-
-  if (tickerTween) {
-    tickerTween.kill();
-    tickerTween = null;
+  const sync = () => {
+    ticker.classList.toggle("ticker-reduced", state.reduceMotion || !hasGSAP());
+    button.hidden = state.reduceMotion || !hasGSAP();
+    button.setAttribute("aria-pressed", String(tickerPaused));
+    text.textContent = tickerPaused ? "继续滚动" : "暂停滚动";
+    icon.setAttribute("d", tickerPaused ? "m7 5 8 5-8 5Z" : "M7 5v10m6-10v10");
+    tickerTween?.paused(state.reduceMotion || tickerPaused || viewport.matches(":hover, :focus-within"));
+  };
+  if (hasGSAP()) {
+    tickerTween = window.gsap.to(els.tickerTrack, { xPercent: -50, duration: 38, ease: "none", repeat: -1, paused: true });
   }
-
-  if (hasGSAP() && !state.reduceMotion) {
-    tickerTween = window.gsap.to(els.tickerTrack, {
-      xPercent: -50,
-      duration: 44,
-      ease: "none",
-      repeat: -1,
-    });
-    els.tickerTrack.addEventListener("mouseenter", () => tickerTween?.pause());
-    els.tickerTrack.addEventListener("mouseleave", () => tickerTween?.resume());
-    els.tickerTrack.addEventListener("focusin", () => tickerTween?.pause());
-    els.tickerTrack.addEventListener("focusout", () => tickerTween?.resume());
-  }
-}
-
-function clearViewTriggers() {
-  viewTriggers.forEach((t) => t.kill());
-  viewTriggers = [];
-}
-
-function animateStageCards(selector) {
-  clearViewTriggers();
-  const nodes = [...els.viewStage.querySelectorAll(selector)];
-  if (!nodes.length || !hasGSAP() || state.reduceMotion) return;
-
-  if (window.ScrollTrigger) {
-    window.gsap.set(nodes, { y: 16, autoAlpha: 0 });
-    const triggers = window.ScrollTrigger.batch(nodes, {
-      once: true,
-      start: "top 95%",
-      batchMax: 6,
-      onEnter: (batch) => {
-        window.gsap.to(batch, {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.45,
-          stagger: 0.05,
-          ease: "power2.out",
-          overwrite: "auto",
-          clearProps: "transform,opacity,visibility",
-        });
-      },
-    });
-    viewTriggers = triggers;
-    window.ScrollTrigger.refresh();
-  } else {
-    window.gsap.fromTo(
-      nodes,
-      { y: 14, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.42, stagger: 0.04, ease: "power2.out", clearProps: "transform,opacity,visibility" }
-    );
-  }
-}
-
-/* Bento Spotlight */
-function renderBentoSpotlight() {
-  const { spotlight, entries, meta, newsStream, vault, benchmarks } = state.data;
-  const featured = entries.find((e) => e.id === spotlight.featuredEntryId) || entries[0];
-  els.bentoKicker.textContent = spotlight.kicker;
-  els.bentoHeadline.textContent = featured.title;
-  els.bentoSummary.textContent = featured.summary;
-  els.bentoReadBtn.dataset.openEntry = featured.id;
-
-  const kpiVals = [entries.length, newsStream.length, vault.length, benchmarks.boards.length];
-  document.querySelectorAll("#bento-metrics [data-count-to]").forEach((node, idx) => {
-    if (kpiVals[idx] !== undefined) node.dataset.countTo = String(kpiVals[idx]);
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  motion.addEventListener("change", () => {
+    state.reduceMotion = motion.matches;
+    if (state.reduceMotion) tickerTween?.progress(0);
+    sync();
   });
-
-  const pulseEntries = (spotlight.pulseIds || [])
-    .map((id) => entries.find((e) => e.id === id))
-    .filter(Boolean);
-  els.bentoPulseList.innerHTML = pulseEntries
-    .map(
-      (entry) => `
-      <li>
-        <button type="button" class="pulse-row" data-open-entry="${escapeHtml(entry.id)}">
-          <span class="pulse-row-title">${escapeHtml(entry.title)}</span>
-          <span class="mono pulse-row-date">${escapeHtml(entry.date.slice(5))}</span>
-        </button>
-      </li>`
-    )
-    .join("");
-
-  els.sidebarUpdated.textContent = meta.updatedShort;
-  els.freshnessText.textContent = `更新至 ${meta.updatedShort} · 今日 +${meta.todayAdded}`;
+  ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((name) => {
+    viewport.addEventListener(name, () => requestAnimationFrame(sync));
+  });
+  button.addEventListener("click", () => {
+    tickerPaused = !tickerPaused;
+    sync();
+  });
+  sync();
 }
 
-/* Sidebar Facets */
+function updateHero() {
+  const { entries, newsStream, vault, matrix, benchmarks, spotlight, meta } = state.data;
+  const counts = { entries, newsStream, vault, domesticApis: matrix.domesticApis, boards: benchmarks.boards };
+  document.querySelectorAll("[data-stat]").forEach((stat) => {
+    stat.textContent = counts[stat.dataset.stat].length;
+  });
+  const edition = document.querySelector(".hero-edition time");
+  edition.dateTime = meta.updatedDate;
+  edition.textContent = meta.updatedDate.replaceAll("-", ".");
+  els.sidebarUpdated.textContent = meta.updatedDate.slice(5);
+  els.freshnessText.textContent = `近 3 日动态 · ${entries.filter(isRecent).length}`;
+  document.querySelector("#weekly-list").innerHTML = spotlight.week.map((item) => {
+    const entry = entries.find((e) => e.id === item.entryId);
+    return `<li><button type="button" data-open-entry="${escapeHtml(entry.id)}">
+      <span class="weekly-meta"><time datetime="${escapeHtml(entry.eventDate)}">${escapeHtml(entry.eventDate)}</time>${sourcePill(entry)}</span>
+      <strong>${escapeHtml(item.text)}</strong>
+    </button></li>`;
+  }).join("");
+  document.querySelector("#static-api").hidden = true;
+}
+
 function getCategoryIcon(name) {
   const icons = {
-    grid: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>',
-    spark: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z" stroke-linejoin="round"/></svg>',
-    radio: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="10" cy="10" r="2.2"/><path d="M6.4 13.6a5.1 5.1 0 0 1 0-7.2M13.6 6.4a5.1 5.1 0 0 1 0 7.2" stroke-linecap="round"/></svg>',
-    code: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 6L3 10L7 14M13 6L17 10L13 14M11 4.5L9 15.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    book: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4.5 4.2C4.5 3.5 5.1 3 5.8 3H15.5V16.8H5.8C5.1 16.8 4.5 16.2 4.5 15.5V4.2Z"/><path d="M4.5 14H15.5"/></svg>',
-    gift: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3.2" y="7.5" width="13.6" height="9.3" rx="1.4"/><path d="M2.5 7.5H17.5M10 7.5V16.8M10 7.5C8.5 7.5 6.8 6.4 6.8 5.1C6.8 4.1 7.6 3.4 8.5 3.4C9.5 3.4 10 4.8 10 7.5ZM10 7.5C11.5 7.5 13.2 6.4 13.2 5.1C13.2 4.1 12.4 3.4 11.5 3.4C10.5 3.4 10 4.8 10 7.5Z"/></svg>',
-    shield: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.6L16.2 5.2V9.8C16.2 13.6 13.5 16.4 10 17.6C6.5 16.4 3.8 13.6 3.8 9.8V5.2L10 2.6Z" stroke-linejoin="round"/></svg>',
+    grid: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>',
+    spark: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z" stroke-linejoin="round"/></svg>',
+    radio: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="10" cy="10" r="2.2"/><path d="M6.4 13.6a5.1 5.1 0 0 1 0-7.2M13.6 6.4a5.1 5.1 0 0 1 0 7.2" stroke-linecap="round"/></svg>',
+    code: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M7 6L3 10L7 14M13 6L17 10L13 14M11 4.5L9 15.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4.5 4.2C4.5 3.5 5.1 3 5.8 3H15.5V16.8H5.8C5.1 16.8 4.5 16.2 4.5 15.5V4.2Z"/><path d="M4.5 14H15.5"/></svg>',
+    gift: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="3.2" y="7.5" width="13.6" height="9.3" rx="1.4"/><path d="M2.5 7.5H17.5M10 7.5V16.8M10 7.5C8.5 7.5 6.8 6.4 6.8 5.1C6.8 4.1 7.6 3.4 8.5 3.4C9.5 3.4 10 4.8 10 7.5ZM10 7.5C11.5 7.5 13.2 6.4 13.2 5.1C13.2 4.1 12.4 3.4 11.5 3.4C10.5 3.4 10 4.8 10 7.5Z"/></svg>',
+    shield: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M10 2.6L16.2 5.2V9.8C16.2 13.6 13.5 16.4 10 17.6C6.5 16.4 3.8 13.6 3.8 9.8V5.2L10 2.6Z" stroke-linejoin="round"/></svg>',
   };
   return icons[name] || icons.grid;
 }
 
 function renderSidebar() {
   const { entries, categories, newsStream, vault } = state.data;
-  const needsSidebar = ["archive", "news", "vault"].includes(state.view);
-  els.appShell.classList.toggle("no-sidebar", !needsSidebar);
-  els.bentoSpotlight.classList.toggle("hidden", state.view !== "archive");
-  els.workspaceBar.classList.toggle("hidden", state.view === "matrix" || state.view === "benchmarks");
-  els.archiveControls.classList.toggle("hidden", state.view !== "archive");
-  els.freshnessPill.classList.toggle("hidden", state.view !== "archive");
-
-  if (!needsSidebar) return;
-
   let facets = [];
   let activeVal = "all";
   if (state.view === "archive") {
@@ -530,8 +427,8 @@ function getFilteredEntries() {
   if (state.category !== "all") {
     list = list.filter((e) => e.category === state.category);
   }
-  if (state.scope === "today") {
-    list = list.filter((e) => e.isToday);
+  if (state.scope === "recent") {
+    list = list.filter(isRecent);
   } else if (state.scope === "saved") {
     list = list.filter((e) => state.saved.has(e.id));
   }
@@ -543,15 +440,15 @@ function getFilteredEntries() {
   }
 
   if (state.sort === "newest") {
-    list.sort((a, b) => b.date.localeCompare(a.date));
+    list.sort((a, b) => b.eventDate.localeCompare(a.eventDate));
   } else if (state.sort === "oldest") {
-    list.sort((a, b) => a.date.localeCompare(b.date));
+    list.sort((a, b) => a.eventDate.localeCompare(b.eventDate));
   } else {
     list.sort((a, b) => {
       if (Boolean(a.isPinned) !== Boolean(b.isPinned)) return a.isPinned ? -1 : 1;
-      if (Boolean(a.isToday) !== Boolean(b.isToday)) return a.isToday ? -1 : 1;
+      if (isRecent(a) !== isRecent(b)) return isRecent(a) ? -1 : 1;
       if (a.impact !== b.impact) return a.impact === "S" ? -1 : 1;
-      return b.date.localeCompare(a.date);
+      return b.eventDate.localeCompare(a.eventDate);
     });
   }
   return list;
@@ -566,13 +463,14 @@ function renderFilterUI() {
   els.tagPills.innerHTML = topTags
     .map(
       ([tag]) =>
-        `<button type="button" class="tag-pill ${state.tag === tag ? "active" : ""}" data-filter-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`
+        `<button type="button" class="tag-pill ${state.tag === tag ? "active" : ""}" aria-pressed="${state.tag === tag}" data-filter-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`
     )
     .join("");
 
   els.scopeSegmented.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.scope === state.scope));
   els.impactSegmented.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.impact === state.impact));
-  els.freshnessPill.classList.toggle("active", state.scope === "today");
+  els.freshnessPill.classList.toggle("active", state.scope === "recent");
+  els.freshnessPill.setAttribute("aria-pressed", String(state.scope === "recent"));
 
   const activeCount =
     (state.scope !== "all" ? 1 : 0) +
@@ -593,7 +491,7 @@ function renderFilterUI() {
   els.sortMenu.querySelectorAll(".menu-item").forEach((b) => b.classList.toggle("active", b.dataset.sort === state.sort));
 
   const chips = [];
-  if (state.scope === "today") chips.push({ label: "范围：今日上新", clear: "scope" });
+  if (state.scope === "recent") chips.push({ label: "范围：近 3 日动态", clear: "scope" });
   if (state.scope === "saved") chips.push({ label: "范围：我的收藏", clear: "scope" });
   if (state.impact !== "all") chips.push({ label: `等级：${state.impact} 级`, clear: "impact" });
   if (state.tag) chips.push({ label: `标签：#${state.tag}`, clear: "tag" });
@@ -628,18 +526,18 @@ function renderCardHTML(entry) {
     .join("");
 
   return `
-    <article class="archive-card ${entry.isPinned ? "is-pinned" : ""}" data-open-entry="${escapeHtml(entry.id)}" tabindex="0">
+    <article class="archive-card ${entry.isPinned ? "is-pinned" : ""}">
       <div>
         <div class="card-top">
-          <span class="card-source"><span class="source-dot" aria-hidden="true"></span>${escapeHtml(entry.source)}</span>
+          ${sourcePill(entry)}
           <div class="card-top-right">
             <span class="tone-pill ${tone}">${escapeHtml(entry.badge)}</span>
             <button type="button" class="card-bookmark ${saved ? "is-saved" : ""}" data-save-id="${escapeHtml(entry.id)}" data-stop-card aria-label="${saved ? "取消收藏" : "收藏"}">
-              <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
+              <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
             </button>
           </div>
         </div>
-        <h3 class="card-title" style="margin-top:10px">${escapeHtml(entry.title)}</h3>
+        <h3 class="card-title"><button type="button" class="entry-title-btn" data-open-entry="${escapeHtml(entry.id)}">${escapeHtml(entry.title)}</button></h3>
         <p class="card-summary" style="margin-top:8px">${escapeHtml(entry.summary)}</p>
       </div>
       <div>
@@ -650,17 +548,13 @@ function renderCardHTML(entry) {
             .join("")}
         </div>
         <div class="card-foot" style="margin-top:11px">
-          <div class="card-quick-links">${quickLinks || "<span>点击展开深读弹窗 →</span>"}</div>
-          <div class="card-date-wrap">
-            ${entry.isToday ? '<span class="today-tag">今日</span>' : ""}
-            <span class="mono">${escapeHtml(entry.date)}</span>
-          </div>
+          <div class="card-date-wrap">${dateLine(entry)}</div><div class="card-quick-links">${quickLinks}</div>
         </div>
       </div>
     </article>`;
 }
 
-function renderArchiveView(animate = true) {
+function renderArchiveView() {
   const list = getFilteredEntries();
   state.readerList = list;
   renderFilterUI();
@@ -676,7 +570,7 @@ function renderArchiveView(animate = true) {
 
   if (state.layout === "gallery") {
     els.viewStage.innerHTML = `<div class="archive-grid">${list.map(renderCardHTML).join("")}</div>`;
-    if (animate) animateStageCards(".archive-card");
+
   } else if (state.layout === "almanac") {
     els.viewStage.innerHTML = `
       <div class="archive-list">
@@ -684,26 +578,26 @@ function renderArchiveView(animate = true) {
           .map((e) => {
             const saved = state.saved.has(e.id);
             return `
-            <div class="almanac-row" data-open-entry="${escapeHtml(e.id)}" tabindex="0">
-              <span class="mono" style="font-size:12.5px;color:var(--muted)">${escapeHtml(e.date)}</span>
-              <span class="tone-pill tone-${e.badgeTone || "emerald"}">${escapeHtml(e.badge)}</span>
+            <article class="almanac-row">
+              <div class="date-meta">${dateLine(e)}</div>
+              ${sourcePill(e)}
               <div style="min-width:0">
-                <div class="almanac-row-title">${escapeHtml(e.title)}</div>
+                <h3 class="almanac-row-title"><button type="button" class="entry-title-btn" data-open-entry="${escapeHtml(e.id)}">${escapeHtml(e.title)}</button></h3>
                 <div class="almanac-row-sub">${escapeHtml(e.summary)}</div>
               </div>
               <button type="button" class="card-bookmark ${saved ? "is-saved" : ""}" data-save-id="${escapeHtml(e.id)}" data-stop-card aria-label="收藏">
-                <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
+                <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
               </button>
-            </div>`;
+            </article>`;
           })
           .join("")}
       </div>`;
-    if (animate) animateStageCards(".almanac-row");
+
   } else {
     const groups = new Map();
     list.forEach((e) => {
-      if (!groups.has(e.date)) groups.set(e.date, []);
-      groups.get(e.date).push(e);
+      if (!groups.has(e.eventDate)) groups.set(e.eventDate, []);
+      groups.get(e.eventDate).push(e);
     });
     els.viewStage.innerHTML = `
       <div class="chronicle-wrap">
@@ -717,172 +611,112 @@ function renderArchiveView(animate = true) {
           )
           .join("")}
       </div>`;
-    if (animate) animateStageCards(".archive-card");
+
   }
 }
 
-function renderNewsView(animate = true) {
-  let list = [...state.data.newsStream];
-  if (state.newsTrack !== "all") {
-    list = list.filter((n) => n.track === state.newsTrack);
-  }
-  state.readerList = list.map((n) => state.data.entries.find((e) => e.id === n.entryId)).filter(Boolean);
-
+function renderNewsView() {
+  const list = state.data.newsStream
+    .filter((item) => state.newsTrack === "all" || item.track === state.newsTrack)
+    .sort((a,b) => b.eventDate.localeCompare(a.eventDate));
+  state.readerList = list.map((n) => state.data.entries.find((e) => e.id === n.entryId));
   els.viewStage.innerHTML = `
-    <div class="news-hero-strip">
-      <div>
-        <h2>AI 时事快报 · 2026 岁末脉搏</h2>
-        <p>纯净收录大模型发布、国产算力开源、多模态视听、科研顶会与安全治理动态（无广告混入）；点击任意快讯展开居中深读。</p>
-      </div>
-      <span class="seal-pill">共 ${list.length} 条行业动态</span>
-    </div>
+    <div class="news-hero-strip"><div><h2>AI 时事</h2><p>按事件日期排列。打开标题可读原文要点。</p></div></div>
     <div class="news-stream">
-      ${list
-        .map(
-          (n) => `
-        <article class="news-item" data-open-entry="${escapeHtml(n.entryId)}" tabindex="0">
-          <div class="news-time-col">
-            <span class="news-date mono">${escapeHtml(n.date)}</span>
-            <span class="news-track">${escapeHtml(n.track)}</span>
-          </div>
+      ${list.map((n) => `
+        <article class="news-item" data-result-id="${escapeHtml(n.id)}">
+          <div class="news-time-col"><span class="date-meta">${dateLine(n)}</span><span class="news-track">${escapeHtml(n.track)}</span>${sourcePill(n)}</div>
           <div>
-            <h3 class="news-headline">${escapeHtml(n.headline)}</h3>
+            <h3 class="news-headline"><button type="button" class="entry-title-btn" data-open-entry="${escapeHtml(n.entryId)}">${escapeHtml(n.headline)}</button></h3>
             <p class="news-brief">${escapeHtml(n.brief)}</p>
+            ${externalLink(n.sourceUrl,n.sourceLabel,"card-ext-link")}
           </div>
-          <span class="impact-badge impact-${escapeHtml(n.impact)}">${escapeHtml(n.impact)} 级</span>
-        </article>`
-        )
-        .join("")}
+        </article>`).join("")}
     </div>`;
-  if (animate) animateStageCards(".news-item");
 }
 
-function renderVaultView(animate = true) {
-  let list = [...state.data.vault];
-  if (state.vaultType !== "all") {
-    list = list.filter((v) => v.type === state.vaultType);
-  }
-
+function renderVaultView() {
+  const list = state.data.vault.filter((item) => state.vaultType === "all" || item.type === state.vaultType);
   els.viewStage.innerHTML = `
-    <div class="vault-grid">
-      ${list
-        .map(
-          (v) => `
-        <article class="vault-card">
-          <div>
-            <div class="vault-head">
-              <div>
-                <div style="font-size:12px;color:var(--muted);margin-bottom:4px">${escapeHtml(v.typeLabel)}</div>
-                <h3 class="vault-title">${escapeHtml(v.name)}</h3>
-              </div>
-              <span class="tone-pill tone-emerald">${escapeHtml(v.badge)}</span>
-            </div>
-            <p class="vault-desc" style="margin-top:9px">${escapeHtml(v.desc)}</p>
+    <div class="news-hero-strip"><div><h2>资源库</h2><p>官方控制台、模型仓库与学习资料。</p></div></div>
+    <div class="vault-grid">${list.map((v) => `
+      <article class="vault-card" data-result-id="${escapeHtml(v.id)}" tabindex="-1">
+        <div class="vault-head">
+          <div><div class="date-meta">${escapeHtml(v.typeLabel)}</div><h3 class="vault-title">${escapeHtml(v.name)}</h3></div>
+          <span class="tone-pill tone-${v.isAffiliate ? "amber" : "emerald"}">${escapeHtml(v.badge)}</span>
+        </div>
+        <p class="vault-desc">${escapeHtml(v.desc)}</p>
+        ${v.isAffiliate ? `<p class="affiliate-disclosure">${escapeHtml(v.disclosure)}</p>` : ""}
+        <div class="vault-foot">
+          <div class="decision-links">
+            ${externalLink(v.url,v.isAffiliate ? "官网入口" : "直达入口","btn btn-ink")}
+            ${externalLink(v.secondaryUrl,v.secondaryLabel || "详情")}
+            ${externalLink(v.docsUrl,"价格与规则")}
+            ${externalLink(v.inviteUrl,"邀请入口")}
           </div>
-          <div>
-            <div class="card-tags" style="margin-bottom:10px">
-              ${v.tags.map((t) => `<span class="card-tag">${escapeHtml(t)}</span>`).join("")}
-            </div>
-            <div class="vault-foot">
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <a class="btn btn-ink" style="height:32px;font-size:12.5px" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">直达入口 ↗</a>
-                ${
-                  v.secondaryUrl
-                    ? `<a class="btn btn-ghost" style="height:32px;font-size:12.5px" href="${escapeHtml(v.secondaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.secondaryLabel || "详情")} ↗</a>`
-                    : ""
-                }
-              </div>
-              <button type="button" class="inline-link" data-copy-url="${escapeHtml(v.url)}">复制网址</button>
-            </div>
-          </div>
-        </article>`
-        )
-        .join("")}
+          <button type="button" class="inline-link" data-copy-url="${escapeHtml(v.url)}">复制网址</button>
+        </div>
+      </article>`).join("")}
     </div>`;
-  if (animate) animateStageCards(".vault-card");
 }
 
-function renderMatrixView(animate = true) {
-  const { scenarios, models, tools } = state.data.matrix;
-  const isModels = state.matrixTab === "models";
-  const rows = (isModels ? models : tools).filter(
-    (row) => state.matrixScenario === "all" || row.scenarios.includes(state.matrixScenario)
-  );
+const matrixLabels = {
+  "domestic-api": "国内可用 API（30 秒选型）",
+  models: "国内外主力模型对比",
+  tools: "AI Coding 工具选型",
+};
+
+function renderMatrixView() {
+  const { domesticApis, models, tools, scenarios } = state.data.matrix;
+  const domestic = state.matrixTab === "domestic-api";
+  const isTools = state.matrixTab === "tools";
+  const list = (domestic ? domesticApis : isTools ? tools : models)
+    .filter((item) => domestic || state.matrixScenario === "all" || item.scenarios.includes(state.matrixScenario));
+  const columns = [
+    ["名称与代表模型", (row) => `<div class="matrix-name">${escapeHtml(row.name)}</div>
+      ${row.isAffiliate ? '<span class="tone-pill tone-amber">含邀请链接</span>' : ""}
+      <div class="matrix-vendor">${escapeHtml(row.representativeModel || row.vendor || row.platform)}</div>
+      ${domestic ? "" : `<div class="matrix-vendor">${escapeHtml(isTools ? row.models : `${row.context} · ${row.license}`)}</div>`}`],
+    ["参考价格", (row) => `<div>${escapeHtml(row.pricing)}</div><div class="date-meta">${escapeHtml(row.currency)}${domestic && row.id !== "modelscope" ? " · 元／百万 Token" : ""} · 核验 <time>${escapeHtml(row.verifiedAt)}</time></div>`],
+    ...(domestic || isTools ? [
+      ["注册与实名门槛", (row) => `${row.availability ? `<strong class="matrix-availability">${escapeHtml(row.availability)}</strong>` : ""}${escapeHtml(row.signupBarrier)}`],
+      ["免费额度与限制", (row) => escapeHtml(row.freeTier)],
+    ] : [["适用场景", (row) => escapeHtml(row.bestFor)]]),
+    ["什么情况不推荐", (row) => `<p class="decision-warning">${escapeHtml(row.notFor)}</p>`],
+    ["官方与文档", (row) => `<div class="decision-links">
+      ${externalLink(row.officialUrl || row.linkUrl, domestic ? "官方申请" : row.linkLabel || "官网入口","btn btn-ink")}
+      ${row.pricingUrl !== (row.officialUrl || row.linkUrl) ? externalLink(row.pricingUrl,"计费文档") : ""}
+      ${externalLink(row.quotaUrl,"免费规则")}
+      ${externalLink(row.docsUrl,"接入文档")}
+      ${externalLink(row.altUrl,row.altLabel || "备用入口")}
+      ${externalLink(row.guideUrl,"四步指南")}
+      ${externalLink(row.inviteUrl,"邀请入口")}
+    </div>`],
+  ];
 
   els.viewStage.innerHTML = `
+    <div class="news-hero-strip"><div><h2>选型矩阵</h2><p>实时价格以官方计费页为准。开通前确认所选地域、模型和当前账户额度。</p></div></div>
     <div class="matrix-controls">
-      <div class="matrix-tabs" role="tablist">
-        <button type="button" class="matrix-tab ${isModels ? "active" : ""}" data-matrix-tab="models">2026.12 国内外旗舰模型</button>
-        <button type="button" class="matrix-tab ${!isModels ? "active" : ""}" data-matrix-tab="tools">AI Coding 工具选型</button>
+      <div class="matrix-tabs" role="group" aria-label="选型类型">
+        ${Object.entries(matrixLabels).map(([id,label]) => `<button type="button" class="matrix-tab ${id === state.matrixTab ? "active" : ""}" data-matrix-tab="${id}" aria-pressed="${id === state.matrixTab}">${label}</button>`).join("")}
       </div>
-      <div class="scenario-chips">
-        ${scenarios
-          .map(
-            (s) =>
-              `<button type="button" class="tag-pill ${state.matrixScenario === s.id ? "active" : ""}" data-matrix-scenario="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>`
-          )
-          .join("")}
-      </div>
+      ${domestic ? "" : `<div class="matrix-scenarios" role="group" aria-label="按场景筛选">${scenarios.filter((s) => s.id === "all" || (isTools ? tools : models).some((row) => row.scenarios.includes(s.id))).map((s) => `<button type="button" class="tag-pill ${s.id === state.matrixScenario ? "active" : ""}" data-matrix-scenario="${s.id}" aria-pressed="${s.id === state.matrixScenario}">${escapeHtml(s.label)}</button>`).join("")}</div>`}
     </div>
-    <div class="table-wrap">
-      ${
-        isModels
-          ? `<table class="matrix-table">
-              <thead><tr><th>模型与精确直达</th><th>架构与规格</th><th>上下文</th><th>开放与接入</th><th>最适用场景</th><th>成本特征</th></tr></thead>
-              <tbody>
-                ${rows
-                  .map(
-                    (m) => `
-                  <tr class="matrix-row">
-                    <td>
-                      <div class="matrix-name">${escapeHtml(m.name)}</div>
-                      <div class="matrix-vendor">${escapeHtml(m.vendor)}</div>
-                      <div class="matrix-links">
-                        ${m.linkUrl ? `<a class="inline-link" href="${escapeHtml(m.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.linkLabel)}</a>` : ""}
-                        ${m.altUrl ? `<a class="inline-link" href="${escapeHtml(m.altUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.altLabel)}</a>` : ""}
-                      </div>
-                    </td>
-                    <td>${escapeHtml(m.spec)}</td>
-                    <td class="mono">${escapeHtml(m.context)}</td>
-                    <td><span class="tone-pill tone-cobalt">${escapeHtml(m.license)}</span></td>
-                    <td>${escapeHtml(m.bestFor)}</td>
-                    <td>${escapeHtml(m.cost)}</td>
-                  </tr>`
-                  )
-                  .join("")}
-              </tbody>
-            </table>`
-          : `<table class="matrix-table">
-              <thead><tr><th>工具</th><th>支持平台</th><th>免费额度与门槛</th><th>核心模型生态</th><th>最佳适用场景</th></tr></thead>
-              <tbody>
-                ${rows
-                  .map(
-                    (t) => `
-                  <tr class="matrix-row">
-                    <td>
-                      <div class="matrix-name">${escapeHtml(t.name)}</div>
-                      ${
-                        t.ctaUrl
-                          ? `<a class="inline-link" style="display:inline-block;margin-top:4px" href="${escapeHtml(t.ctaUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.ctaLabel)}</a>`
-                          : ""
-                      }
-                    </td>
-                    <td>${escapeHtml(t.platform)}</td>
-                    <td>${escapeHtml(t.freeTier)}</td>
-                    <td>${escapeHtml(t.models)}</td>
-                    <td>${escapeHtml(t.bestFor)}</td>
-                  </tr>`
-                  )
-                  .join("")}
-              </tbody>
-            </table>`
-      }
+    <div class="decision-table-wrap">
+      <table class="matrix-table decision-table" role="table" aria-label="${matrixLabels[state.matrixTab]}">
+        <thead role="rowgroup"><tr role="row">${columns.map(([title]) => `<th role="columnheader" scope="col">${title}</th>`).join("")}</tr></thead>
+        <tbody role="rowgroup">${list.map((row) => `
+          <tr class="matrix-row" role="row" data-result-id="${escapeHtml(row.id)}" tabindex="-1">
+            ${columns.map(([title,render], i) => `<${i === 0 ? "th scope=\"row\" role=\"rowheader\"" : "td role=\"cell\""} data-label="${title}">${render(row)}
+              ${i === 0 && row.isAffiliate ? `<p class="affiliate-disclosure">${escapeHtml(row.disclosure)}</p>` : ""}
+            </${i === 0 ? "th" : "td"}>`).join("")}
+          </tr>`).join("")}
+        </tbody>
+      </table>
     </div>`;
-
-  if (animate) animateStageCards(".matrix-row");
 }
 
-function renderBenchmarksView(animate = true) {
+function renderBenchmarksView() {
   const { intro, boards, recipes } = state.data.benchmarks;
   els.viewStage.innerHTML = `
     <div class="news-hero-strip">
@@ -890,22 +724,22 @@ function renderBenchmarksView(animate = true) {
         <h2>权威大模型排行榜与基准导航</h2>
         <p>${escapeHtml(intro)}</p>
       </div>
-      <span class="seal-pill">收录 ${boards.length} 大一手榜单</span>
+      <span class="source-type">收录 ${boards.length} 大一手榜单</span>
     </div>
     <div class="bench-grid">
       ${boards
         .map(
           (b) => `
-        <article class="bench-card">
+        <article class="bench-card" data-result-id="${escapeHtml(b.id)}" tabindex="-1">
           <div style="display:flex;flex-direction:column;gap:10px">
             <div class="bench-head">
               <h3 class="bench-title">${escapeHtml(b.name)}</h3>
               <span class="tone-pill tone-${escapeHtml(b.tone || "emerald")}">${escapeHtml(b.scope)}</span>
             </div>
             <p class="bench-what">${escapeHtml(b.what)}</p>
-            <div class="bench-standing">${escapeHtml(b.standing)}</div>
             <p class="bench-tip">${escapeHtml(b.tip)}</p>
           </div>
+          <p class="decision-warning"><strong>这个榜测不到什么</strong>${escapeHtml(b.blindspot)}</p>
           <div class="bench-foot">
             <a class="btn btn-ink" style="height:33px;font-size:12.5px" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.cta)}</a>
             <button type="button" class="inline-link" data-copy-url="${escapeHtml(b.url)}">复制榜址</button>
@@ -929,266 +763,359 @@ function renderBenchmarksView(animate = true) {
           .join("")}
       </div>
     </section>`;
-  if (animate) animateStageCards(".bench-card, .recipe-panel");
 }
 
-function renderActiveView(animate = true) {
+function renderActiveView() {
+  const hasFacets = ["archive", "news", "vault"].includes(state.view);
+  document.querySelector("#hero-workbench").hidden = state.view !== "archive";
+  document.querySelector("#sidebar").hidden = !hasFacets;
+  els.workspaceBar.hidden = !hasFacets;
+  els.appShell.classList.toggle("wide-stage", !hasFacets);
+  els.freshnessPill.hidden = state.view !== "archive";
+  els.archiveControls.hidden = state.view !== "archive";
   syncViewTabs();
-  renderSidebar();
-  if (state.view === "archive") renderArchiveView(animate);
-  else if (state.view === "news") renderNewsView(animate);
-  else if (state.view === "vault") renderVaultView(animate);
-  else if (state.view === "matrix") renderMatrixView(animate);
-  else if (state.view === "benchmarks") renderBenchmarksView(animate);
+  if (hasFacets) renderSidebar();
+  const renderers = {archive: renderArchiveView, news: renderNewsView, vault: renderVaultView, matrix: renderMatrixView, benchmarks: renderBenchmarksView};
+  renderers[state.view]();
+  updateSavedBadge();
+  reflectBookmarks();
+  requestAnimationFrame(updateProgress);
 }
 
-function switchView(nextView, pushHash = true) {
-  if (!VALID_VIEWS.includes(nextView)) return;
-  state.view = nextView;
+const filterKeys = ["category", "vaultType", "newsTrack", "matrixScenario", "layout", "scope", "impact", "tag", "sort"];
+const viewSnapshots = new Map();
+let readerFocus = null;
+let paletteFocus = null;
+let searchSelection = null;
+
+function getRoute() {
+  const [part, value] = location.hash.slice(1).split("/");
+  if (part === "entry" && state.data.entries.some((entry) => entry.id === value)) return {part, value};
+  if (part === "matrix") return {part, value: Object.hasOwn(matrixLabels,value) ? value : "domestic-api"};
+  return {part: VALID_VIEWS.includes(part) ? part : "archive", value: null};
+}
+
+function viewHash(view = state.view, tab = state.matrixTab) {
+  return view === "matrix" ? `#matrix/${tab}` : `#${view}`;
+}
+
+function filtersSnapshot() {
+  return Object.fromEntries(filterKeys.map((key) => [key,state[key]]));
+}
+
+function saveHistoryPosition() {
+  if (state.readerEntryId) return;
+  const hash = viewHash();
+  const snapshot = { almanacView: hash, filters: filtersSnapshot(), scrollY: window.scrollY };
+  history.replaceState(snapshot, "", hash);
+  viewSnapshots.set(hash, snapshot);
+}
+
+function switchView(view, {tab = "domestic-api", resultId, firstRow = false, useFilters, top = false} = {}) {
+  if (!state.data || !VALID_VIEWS.includes(view)) return;
+  const hash = viewHash(view,tab);
+  const sameView = view === state.view && (view !== "matrix" || tab === state.matrixTab) && !state.readerEntryId;
+  saveHistoryPosition();
+  if (!sameView) {
+    const remembered = viewSnapshots.get(hash);
+    if (remembered) {
+      const keys = {archive:["category","scope","impact","tag","sort","layout"],vault:["vaultType"],news:["newsTrack"],matrix:["matrixScenario"]};
+      for (const key of (keys[view] || [])) state[key] = remembered.filters[key];
+    } else if (view === "matrix") {
+      state.matrixScenario = "all";
+    }
+    hideReader(false);
+    state.view = view;
+    if (view === "matrix") state.matrixTab = tab;
+  }
+  if (useFilters) Object.assign(state,useFilters);
   closePopovers();
-  renderActiveView(true);
-  if (pushHash) {
-    history.replaceState(null, "", `#${nextView}`);
+  if (!sameView || useFilters) renderActiveView();
+  if (!sameView) {
+    history.pushState({almanacView:hash,filters:filtersSnapshot(),scrollY:0}, "", hash);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  } else if (top) {
+    window.scrollTo({ top: 0, behavior: state.reduceMotion ? "instant" : "smooth" });
   }
-  if (window.scrollY > 180) {
-    window.scrollTo({ top: 0, behavior: state.reduceMotion ? "auto" : "smooth" });
+  const result = resultId ? els.viewStage.querySelector(`[data-result-id="${CSS.escape(resultId)}"]`) : null;
+  const row = firstRow ? els.viewStage.querySelector(".matrix-row") : null;
+  const target = result || row;
+  if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({block:"start",behavior:state.reduceMotion ? "instant" : "smooth"});
+    target.classList.add("result-highlight");
   }
 }
 
-/* Centered Editorial Reading Modal */
-function openReader(entryId) {
+function setModalBackground(inert) {
+  [els.topbar, document.querySelector("#ticker-bar"), document.querySelector("#top")].forEach((element) => {
+    element.inert = inert;
+  });
+  document.body.classList.toggle("modal-open", inert);
+}
+
+function openReader(entryId, trigger = document.activeElement, fromHistory = false) {
   const entry = state.data.entries.find((e) => e.id === entryId);
-  if (!entry) return;
+  if (!entry || entry.id === state.readerEntryId) return;
+  if (!fromHistory) {
+    if (!state.readerEntryId) {
+      saveHistoryPosition();
+      readerFocus = trigger;
+    }
+    const depth = (history.state?.readerDepth || 0) + 1;
+    const baseScrollY = depth === 1 ? window.scrollY : history.state.baseScrollY;
+    history.pushState({readerDepth:depth, baseView:viewHash(), baseScrollY, filters:filtersSnapshot()}, "", `#entry/${entry.id}`);
+  }
   state.readerEntryId = entry.id;
-  if (!state.readerList.length || !state.readerList.some((e) => e.id === entry.id)) {
-    state.readerList = state.data.entries;
-  }
+  if (!state.readerList.some((e) => e.id === entry.id)) state.readerList = state.data.entries;
 
-  els.readerSource.textContent = entry.source;
-  els.readerBadge.textContent = entry.badge;
-  els.readerBadge.className = `tone-pill tone-${entry.badgeTone || "emerald"}`;
+  els.readerSource.textContent = entry.sourceType;
+  els.readerBadge.textContent = entry.isAffiliate ? "含邀请链接" : entry.badge;
+  els.readerBadge.className = `tone-pill tone-${entry.isAffiliate ? "amber" : entry.badgeTone || "emerald"}`;
   els.readerImpact.textContent = `${entry.impact} 级关注`;
-  els.readerBookmarkBtn.classList.toggle("is-saved", state.saved.has(entry.id));
-
   els.readerTitle.textContent = entry.title;
+  els.readerDate.innerHTML = dateLine(entry);
   els.readerSummary.textContent = entry.summary;
-
-  if (entry.caveat) {
-    els.readerCaveat.classList.remove("hidden");
-    els.readerCaveatText.textContent = entry.caveat;
-  } else {
-    els.readerCaveat.classList.add("hidden");
-  }
-
-  els.readerDetails.innerHTML = (entry.details || [])
-    .map((line) => `<li>${escapeHtml(line)}</li>`)
-    .join("");
-
+  const note = entry.disclosure || entry.caveat;
+  els.readerCaveat.classList.toggle("hidden", !note);
+  els.readerCaveatText.textContent = note || "";
+  els.readerDetails.innerHTML = entry.details.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+  els.readerCopyBox.classList.toggle("hidden", !entry.copyBox);
   if (entry.copyBox) {
-    els.readerCopyBox.classList.remove("hidden");
     els.readerCopyLabel.textContent = entry.copyBox.label;
     els.readerCopyValue.textContent = entry.copyBox.value;
-  } else {
-    els.readerCopyBox.classList.add("hidden");
   }
-
-  if (entry.links && entry.links.length) {
-    els.readerLinksSection.classList.remove("hidden");
-    els.readerLinks.innerHTML = entry.links
-      .map(
-        (l) =>
-          `<a class="btn ${l.primary ? "btn-accent" : "btn-ghost"}" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
-      )
-      .join("");
-  } else {
-    els.readerLinksSection.classList.add("hidden");
-  }
-
-  els.readerTags.innerHTML = (entry.tags || [])
-    .map((t) => `<button type="button" class="tag-pill" data-reader-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
-    .join("");
-
-  els.readerDate.textContent = entry.date;
+  els.readerLinksSection.classList.toggle("hidden", !entry.links.length);
+  els.readerLinks.innerHTML = entry.links.map((l) => externalLink(l.url,l.label)).join("");
+  els.readerTags.innerHTML = entry.tags.map((tag) => `<button type="button" class="tag-pill" data-reader-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`).join("");
   els.readerScroll.scrollTop = 0;
+  const index = state.readerList.findIndex((e) => e.id === entry.id);
+  els.readerPrevBtn.disabled = index <= 0;
+  els.readerNextBtn.disabled = index >= state.readerList.length - 1;
 
-  const idx = state.readerList.findIndex((e) => e.id === entry.id);
-  els.readerPrevBtn.disabled = idx <= 0;
-  els.readerNextBtn.disabled = idx < 0 || idx >= state.readerList.length - 1;
-
-  const wasHidden = els.detailReader.classList.contains("hidden");
   els.detailReader.classList.remove("hidden");
-  document.body.classList.add("modal-open");
+  setModalBackground(true);
+  reflectBookmarks();
+  els.readerCloseBtn.focus({preventScroll:true});
+}
 
-  if (wasHidden && hasGSAP() && !state.reduceMotion) {
-    const isMobileSheet = window.matchMedia("(max-width: 600px)").matches;
-    window.gsap.fromTo(els.detailReader, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
-    if (isMobileSheet) {
-      window.gsap.fromTo(
-        els.readerModal,
-        { yPercent: 100 },
-        { yPercent: 0, duration: 0.34, ease: "power3.out", overwrite: "auto", clearProps: "transform" }
-      );
-    } else {
-      window.gsap.fromTo(
-        els.readerModal,
-        { y: 20, scale: 0.96, autoAlpha: 0 },
-        { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity,visibility" }
-      );
-    }
-  }
-  els.readerCloseBtn.focus({ preventScroll: true });
+function hideReader(restoreFocus = true) {
+  if (els.detailReader.classList.contains("hidden")) return null;
+  state.readerEntryId = null;
+  els.detailReader.classList.add("hidden");
+  setModalBackground(false);
+  const focus = readerFocus;
+  readerFocus = null;
+  if (restoreFocus) (focus?.isConnected ? focus : els.cmdTriggerBtn).focus({preventScroll:true});
+  return focus;
 }
 
 function closeReader() {
-  if (els.detailReader.classList.contains("hidden")) return;
-  state.readerEntryId = null;
-  document.body.classList.remove("modal-open");
-  if (hasGSAP() && !state.reduceMotion) {
-    const isMobileSheet = window.matchMedia("(max-width: 600px)").matches;
-    window.gsap.to(els.readerModal, isMobileSheet
-      ? { yPercent: 100, duration: 0.22, ease: "power2.in", overwrite: "auto" }
-      : { y: 12, scale: 0.97, autoAlpha: 0, duration: 0.18, ease: "power2.in", overwrite: "auto" }
-    );
-    window.gsap.to(els.detailReader, {
-      autoAlpha: 0,
-      duration: 0.2,
-      overwrite: "auto",
-      onComplete: () => {
-        els.detailReader.classList.add("hidden");
-        window.gsap.set([els.detailReader, els.readerModal], { clearProps: "all" });
-      },
-    });
-  } else {
-    els.detailReader.classList.add("hidden");
+  if (!state.readerEntryId) return;
+  if (history.state?.readerDepth) history.go(-history.state.readerDepth);
+  else hideReader();
+}
+
+function goFromReaderToTag(tag) {
+  const hash = "#archive";
+  hideReader(false);
+  state.view = "archive";
+  Object.assign(state,{tag,category:"all",scope:"all",impact:"all"});
+  history.replaceState({almanacView:hash, filters:filtersSnapshot(), scrollY:0}, "", hash);
+  renderActiveView();
+  els.viewStage.querySelector(".entry-title-btn")?.focus({preventScroll:true});
+  els.viewStage.scrollIntoView({block:"start",behavior:state.reduceMotion ? "instant" : "smooth"});
+}
+
+function handleHistory(event) {
+  if (!state.data) return;
+  const route = getRoute();
+  const snapshot = event.state;
+  if (!snapshot?.searchOpen) hidePalette();
+  if (route.part === "entry") {
+    if (!state.readerEntryId && snapshot?.baseView && snapshot.baseView !== viewHash()) {
+      const [view, tab] = snapshot.baseView.slice(1).split("/");
+      state.view = view;
+      if (tab) state.matrixTab = tab;
+      if (snapshot.filters) Object.assign(state,snapshot.filters);
+      renderActiveView();
+    }
+    readerFocus ||= document.activeElement;
+    openReader(route.value, null, true);
+    return;
+  }
+  const focus = hideReader(false);
+  const filtersChanged = snapshot?.filters && filterKeys.some((key) => state[key] !== snapshot.filters[key]);
+  if (snapshot?.filters) Object.assign(state,snapshot.filters);
+  if (route.part !== state.view || (route.value && route.value !== state.matrixTab) || filtersChanged) {
+    state.view = route.part;
+    if (route.value) state.matrixTab = route.value;
+    renderActiveView();
+  }
+  closePopovers();
+  const restoredHash = location.hash;
+  // Wait for Chromium to finish its native history traversal before restoring the view.
+  requestAnimationFrame(() => {
+    if (location.hash !== restoredHash) return;
+    window.scrollTo({top:snapshot?.scrollY || 0,behavior:"instant"});
+    if (snapshot?.searchOpen) showPalette();
+    const action = searchSelection;
+    searchSelection = null;
+    action?.();
+  });
+  if (focus) {
+    const replacement = focus.dataset.openEntry && document.querySelector(`[data-open-entry="${CSS.escape(focus.dataset.openEntry)}"]:not([aria-hidden])`);
+    (focus.isConnected ? focus : replacement || els.cmdTriggerBtn).focus({preventScroll:true});
   }
 }
 
 function navigateReader(delta) {
-  if (!state.readerEntryId || !state.readerList.length) return;
-  const idx = state.readerList.findIndex((e) => e.id === state.readerEntryId);
-  const next = state.readerList[idx + delta];
+  const index = state.readerList.findIndex((e) => e.id === state.readerEntryId);
+  const next = state.readerList[index + delta];
   if (next) openReader(next.id);
+}
+
+function permalink() {
+  return `${location.origin}${location.pathname}#entry/${state.readerEntryId}`;
 }
 
 function copyWeChatDigest() {
   const entry = state.data.entries.find((e) => e.id === state.readerEntryId);
   if (!entry) return;
-  const lines = [
-    `【${entry.badge}】${entry.title}`,
-    "",
+  const primary = entry.links.find((link) => link.primary) || entry.links[0];
+  copyText([
+    entry.title,
+    `事件 ${entry.eventDate} · 核验 ${entry.verifiedAt} · ${entry.sourceType}`,
     entry.summary,
-    "",
-    ...(entry.details || []).slice(0, 3).map((d) => `• ${d}`),
-  ];
-  if (entry.links && entry.links.length) {
-    lines.push("", `参考入口：${entry.links[0].url}`);
-  }
-  lines.push(`—— 摘自「AI 智汇图鉴」(${entry.date})`);
-  copyText(lines.join("\n"), "已复制群转发摘要");
+    ...entry.details.slice(0,3).map((line) => `• ${line}`),
+    entry.disclosure,
+    `图鉴全文：${permalink()}`,
+    primary && `一手来源：${primary.url}`,
+  ].filter(Boolean).join("\n"), "已复制转发文案");
 }
 
-/* Command Palette */
-function buildSearchIndex(query) {
-  const q = query.trim().toLowerCase();
-  const out = [];
+const searchLabels = {
+  all:"全部", "domestic-api":"国内 API", archive:"档案", news:"时事", vault:"资源库", tools:"工具与模型", benchmarks:"榜单",
+};
 
-  state.data.entries.forEach((e) => {
-    const hay = `${e.title} ${e.summary} ${e.tags.join(" ")} ${e.badge} ${e.source}`.toLowerCase();
-    if (!q || hay.includes(q)) {
-      out.push({ kind: "档案", title: e.title, sub: `${e.date} · ${e.badge}`, action: () => openReader(e.id) });
-    }
-  });
+function makeSearchIndex(data) {
+  const { entries, newsStream, vault, matrix, benchmarks } = data;
+  const open = (id) => openReader(id,document.activeElement);
+  const locate = (view, id, options) => switchView(view, { resultId:id, ...options });
+  return [
+    ...matrix.domesticApis.map((x) => ({ group:"domestic-api", title:x.name, sub:x.representativeModel, tags:"国内直连 国内 API 国产 开放平台 " + x.representativeModel, body:[x.pricing,x.signupBarrier,x.freeTier,x.notFor].join(" "), action:() => locate("matrix",x.id,{tab:"domestic-api"}) })),
+    ...entries.map((x) => ({group:"archive", title:x.title, sub:x.sourceType, tags:x.tags.join(" "), body:[x.summary,...x.details].join(" "), domesticGuide:x.id === "domestic-free-api-guide", action:() => open(x.id)})),
+    ...newsStream.map((x) => ({group:"news", title:x.headline, sub:x.eventDate, tags:`${x.track} ${x.sourceType}`, body:x.brief, action:() => open(x.entryId)})),
+    ...vault.map((x) => ({group:"vault", title:x.name, sub:x.typeLabel, tags:`${x.typeLabel} ${x.tags.join(" ")}`, body:x.desc, action:() => locate("vault",x.id,{useFilters:{vaultType:"all"}})})),
+    ...[["models",matrix.models],["tools",matrix.tools]].flatMap(([tab,items]) => items.map((x) => ({
+      group:"tools", title:x.name, sub:tab === "tools" ? "AI Coding 工具" : "主力模型",
+      tags:[x.vendor,x.models,x.platform,...x.scenarios.map((id) => matrix.scenarios.find((s)=>s.id===id)?.label)].join(" "),
+      body:[x.bestFor,x.freeTier,x.pricing,x.notFor].join(" "), action:() => locate("matrix",x.id,{tab,useFilters:{matrixScenario:"all"}}),
+    }))),
+    ...benchmarks.boards.map((x) => ({group:"benchmarks", title:x.name, sub:x.scope, tags:x.scope, body:`${x.what} ${x.blindspot}`, action:() => locate("benchmarks",x.id)})),
+  ];
+}
 
-  state.data.vault.forEach((v) => {
-    const hay = `${v.name} ${v.desc} ${v.tags.join(" ")} ${v.typeLabel}`.toLowerCase();
-    if (!q || hay.includes(q)) {
-      out.push({ kind: "资源库", title: v.name, sub: v.typeLabel, action: () => window.open(v.url, "_blank", "noopener,noreferrer") });
-    }
-  });
-
-  state.data.benchmarks.boards.forEach((b) => {
-    const hay = `${b.name} ${b.scope} ${b.what} ${b.standing}`.toLowerCase();
-    if (!q || hay.includes(q)) {
-      out.push({ kind: "权威榜单", title: b.name, sub: b.scope, action: () => window.open(b.url, "_blank", "noopener,noreferrer") });
-    }
-  });
-
-  state.data.matrix.models.forEach((m) => {
-    const hay = `${m.name} ${m.vendor} ${m.spec} ${m.bestFor}`.toLowerCase();
-    if (q && hay.includes(q)) {
-      out.push({
-        kind: "模型矩阵",
-        title: `${m.name} (${m.vendor})`,
-        sub: m.bestFor,
-        action: () => {
-          state.matrixTab = "models";
-          switchView("matrix");
-        },
-      });
-    }
-  });
-
-  return out.slice(0, 16);
+function search(query) {
+  const normalize = (value) => value.normalize("NFKC").toLowerCase().trim();
+  const term = normalize(query);
+  const words = term.split(/\s+/);
+  const domesticIntent = /国内\s*(?:直连|可用|api)/i.test(term);
+  return state.searchIndex
+    .filter((item) => state.searchCategory === "all" || item.group === state.searchCategory)
+    .map((item) => {
+      const title = normalize(item.title);
+      const tags = normalize(`${item.tags} ${searchLabels[item.group]}`);
+      const body = normalize(item.body);
+      const includes = (text) => words.every((word) => text.includes(word));
+      let score = !term ? 1 : title === term ? 100 : title.startsWith(term) ? 80 : includes(title) ? 60 : includes(tags) ? 35 : includes(body) ? 15 : 0;
+      if (domesticIntent && (item.group === "domestic-api" || item.domesticGuide)) score += 200;
+      return {item,score};
+    })
+    .filter(({score}) => score > 0)
+    .sort((a,b) => b.score - a.score)
+    .slice(0,24)
+    .map(({item}) => item);
 }
 
 function renderPaletteResults() {
-  const q = els.cmdInput.value;
-  els.cmdClearBtn.classList.toggle("hidden", !q);
-  state.paletteItems = buildSearchIndex(q);
+  els.cmdClearBtn.classList.toggle("hidden",!els.cmdInput.value);
+  state.paletteItems = search(els.cmdInput.value);
   state.paletteIndex = 0;
-
-  if (!state.paletteItems.length) {
-    els.cmdResults.innerHTML = `<div style="padding:26px;text-align:center;color:var(--muted);font-size:13.5px">没有找到与「${escapeHtml(q)}」相关的档案、资源或榜单</div>`;
-    return;
-  }
-
-  els.cmdResults.innerHTML = state.paletteItems
-    .map(
-      (item, idx) => `
-      <button type="button" class="palette-item ${idx === 0 ? "active" : ""}" data-pal-idx="${idx}">
-        <div style="min-width:0">
-          <div class="palette-item-title">${escapeHtml(item.title)}</div>
-          <div class="palette-item-sub">${escapeHtml(item.sub)}</div>
-        </div>
-        <span class="palette-item-kind">${escapeHtml(item.kind)}</span>
-      </button>`
-    )
-    .join("");
+  els.cmdResults.innerHTML = state.paletteItems.map((item,index) => `
+    <button class="palette-result ${index === 0 ? "highlighted" : ""}" type="button" data-pal-idx="${index}" data-search-group="${item.group}">
+      ${sourcePill({sourceType:searchLabels[item.group]})}
+      <span class="palette-result-text"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.sub)}</small></span>
+      <span aria-hidden="true">→</span>
+    </button>`).join("") || '<p class="palette-empty" role="status">没有匹配结果。试试模型名或切回全部。</p>';
+  els.cmdResults.scrollTop = 0;
+  document.querySelectorAll("[data-search-filter]").forEach((button) => {
+    button.setAttribute("aria-pressed",String(button.dataset.searchFilter === state.searchCategory));
+  });
 }
 
-function openPalette() {
-  closePopovers();
+function openPalette(trigger = document.activeElement) {
+  if (!state.data || state.readerEntryId || !els.cmdPalette.classList.contains("hidden")) return;
+  saveHistoryPosition();
+  history.pushState({...history.state,searchOpen:true}, "", viewHash());
+  showPalette(trigger);
+}
+
+function showPalette(trigger = document.activeElement) {
+  if (!els.cmdPalette.classList.contains("hidden")) return;
+  paletteFocus = trigger instanceof HTMLElement && trigger !== document.body ? trigger : els.cmdTriggerBtn;
   els.cmdPalette.classList.remove("hidden");
-  document.body.classList.add("modal-open");
+  setModalBackground(true);
+  state.searchCategory = "all";
   els.cmdInput.value = "";
   renderPaletteResults();
-  if (hasGSAP() && !state.reduceMotion) {
-    window.gsap.fromTo(els.cmdPalette, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16, overwrite: "auto" });
-    window.gsap.fromTo(
-      els.paletteBox,
-      { y: -12, scale: 0.97, autoAlpha: 0 },
-      { y: 0, scale: 1, autoAlpha: 1, duration: 0.24, ease: "power2.out", overwrite: "auto", clearProps: "transform,opacity,visibility" }
-    );
-  }
-  els.cmdInput.focus();
+  els.cmdInput.focus({preventScroll:true});
 }
 
-function closePalette() {
+function closePalette(action) {
+  if (els.cmdPalette.classList.contains("hidden")) return;
+  if (history.state?.searchOpen) {
+    searchSelection = action || null;
+    history.back();
+    return;
+  }
+  hidePalette();
+  action?.();
+}
+
+function hidePalette() {
   if (els.cmdPalette.classList.contains("hidden")) return;
   els.cmdPalette.classList.add("hidden");
-  if (els.detailReader.classList.contains("hidden")) {
-    document.body.classList.remove("modal-open");
-  }
+  setModalBackground(false);
+  (paletteFocus?.isConnected ? paletteFocus : els.cmdTriggerBtn).focus({preventScroll:true});
+  paletteFocus = null;
 }
 
-function updatePaletteHighlight(nextIdx) {
-  if (!state.paletteItems.length) return;
-  state.paletteIndex = (nextIdx + state.paletteItems.length) % state.paletteItems.length;
-  els.cmdResults.querySelectorAll(".palette-item").forEach((el, idx) => {
-    const active = idx === state.paletteIndex;
-    el.classList.toggle("active", active);
-    if (active) el.scrollIntoView({ block: "nearest" });
-  });
+function selectSearchItem(index) {
+  const item = state.paletteItems[index];
+  if (!item) return;
+  closePalette(item.action);
+}
+
+function movePaletteHighlight(step) {
+  const length = state.paletteItems.length;
+  if (!length) return;
+  els.cmdResults.querySelector(".highlighted")?.classList.remove("highlighted");
+  state.paletteIndex = (state.paletteIndex + step + length) % length;
+  const next = els.cmdResults.querySelector(`[data-pal-idx="${state.paletteIndex}"]`);
+  next.classList.add("highlighted");
+  next.scrollIntoView({block:"nearest"});
+}
+
+function cycleFocus(event, dialog) {
+  const focusable = [...dialog.querySelectorAll("button:not([disabled]), a[href], input, [tabindex='0']")]
+    .filter((element) => element.getClientRects().length > 0);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (!first || (!event.shiftKey && document.activeElement !== last && dialog.contains(document.activeElement)) ||
+      (event.shiftKey && document.activeElement !== first && dialog.contains(document.activeElement))) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
 }
 
 /* Popover Helpers */
@@ -1201,306 +1128,248 @@ function closePopovers() {
   els.mobileCatBtn.setAttribute("aria-expanded", "false");
 }
 
-/* Global Event Wiring */
 function bindEvents() {
-  els.brandHome.addEventListener("click", (e) => {
-    e.preventDefault();
-    state.category = "all";
-    state.scope = "all";
-    state.impact = "all";
-    state.tag = null;
-    switchView("archive");
-  });
+  const syncNavFade = () => {
+    const strip = els.mobileViewSwitcher;
+    strip.parentElement.classList.toggle("more-nav",strip.scrollLeft + strip.clientWidth + 2 < strip.scrollWidth);
+  };
+  els.mobileViewSwitcher.addEventListener("scroll",syncNavFade,{passive:true});
+  new ResizeObserver(syncNavFade).observe(els.mobileViewSwitcher);
+  const filters = document.querySelector("#search-filters");
+  filters.innerHTML = Object.entries(searchLabels)
+    .map(([id,label]) => `<button type="button" class="tag-pill" data-search-filter="${id}" aria-pressed="false">${label}</button>`)
+    .join("");
 
+  els.brandHome.addEventListener("click", (event) => {
+    if (!state.data) return;
+    event.preventDefault();
+    switchView("archive",{top:true,useFilters:{category:"all",scope:"all",impact:"all",tag:null}});
+  });
   [els.viewSwitcher, els.mobileViewSwitcher].forEach((nav) => {
-    nav.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-view]");
-      if (btn) switchView(btn.dataset.view);
+    nav.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view]");
+      if (button) switchView(button.dataset.view);
     });
   });
-
-  els.tickerToNews.addEventListener("click", () => switchView("news"));
-  els.pulseOpenNews.addEventListener("click", () => switchView("news"));
-  els.wbCopyBtn.addEventListener("click", () =>
-    copyText(state.data.meta.workbuddyInviteUrl, "WorkBuddy 专属邀请链接已复制")
-  );
-
+  els.viewSwitcher.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) || !state.data) return;
+    const tabs = [...els.viewSwitcher.querySelectorAll("[data-view]")];
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    switchView(tabs[next].dataset.view);
+    tabs[next].focus({preventScroll:true});
+  });
   els.themeToggleBtn.addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "obsidian" ? "paper" : "obsidian";
-    applyTheme(next);
-    showToast(next === "obsidian" ? "已切换至黑曜石深色主题" : "已切换至纸墨浅色主题");
+    const theme = document.documentElement.dataset.theme === "obsidian" ? "paper" : "obsidian";
+    applyTheme(theme);
+    showToast(theme === "obsidian" ? "已切换至黑曜石深色主题" : "已切换至纸墨浅色主题");
   });
-
   els.navSavedBtn.addEventListener("click", () => {
-    state.scope = state.view === "archive" && state.scope === "saved" ? "all" : "saved";
-    switchView("archive");
+    switchView("archive",{useFilters:{scope:state.view === "archive" && state.scope === "saved" ? "all" : "saved",category:"all",impact:"all",tag:null}});
   });
-
   els.freshnessPill.addEventListener("click", () => {
-    state.scope = state.scope === "today" ? "all" : "today";
-    renderArchiveView(true);
+    state.scope = state.scope === "recent" ? "all" : "recent";
+    renderArchiveView();
+    reflectBookmarks();
   });
 
-  els.layoutSwitcher.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-layout]");
-    if (!btn) return;
-    state.layout = btn.dataset.layout;
-    try { localStorage.setItem(STORAGE_KEYS.layout, state.layout); } catch {}
-    renderArchiveView(true);
-  });
-
-  els.filterToggleBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = els.filterPopover.classList.contains("hidden");
-    closePopovers();
-    els.filterPopover.classList.toggle("hidden", !willOpen);
-    els.filterToggleBtn.setAttribute("aria-expanded", String(willOpen));
-  });
-
-  els.sortBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = els.sortMenu.classList.contains("hidden");
-    closePopovers();
-    els.sortMenu.classList.toggle("hidden", !willOpen);
-    els.sortBtn.setAttribute("aria-expanded", String(willOpen));
-  });
-
-  els.mobileCatBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = els.mobileCatMenu.classList.contains("hidden");
-    closePopovers();
-    els.mobileCatMenu.classList.toggle("hidden", !willOpen);
-    els.mobileCatBtn.setAttribute("aria-expanded", String(willOpen));
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".popover-wrap") && !e.target.closest(".mobile-cat-wrap")) {
+  for (const [button,panel] of [[els.filterToggleBtn,els.filterPopover],[els.sortBtn,els.sortMenu],[els.mobileCatBtn,els.mobileCatMenu]]) {
+    button.addEventListener("click", () => {
+      const open = panel.classList.contains("hidden");
       closePopovers();
-    }
-  });
-
-  els.scopeSegmented.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-scope]");
-    if (!btn) return;
-    state.scope = btn.dataset.scope;
-    renderArchiveView(true);
-  });
-  els.impactSegmented.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-impact]");
-    if (!btn) return;
-    state.impact = btn.dataset.impact;
-    renderArchiveView(true);
-  });
-  els.popoverResetBtn.addEventListener("click", () => {
-    state.scope = "all";
-    state.impact = "all";
-    state.tag = null;
-    renderArchiveView(true);
-  });
-  els.sortMenu.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-sort]");
-    if (!btn) return;
-    state.sort = btn.dataset.sort;
-    closePopovers();
-    renderArchiveView(true);
-  });
-
-  [els.sidebarFacets, els.mobileCatMenu].forEach((container) => {
-    container.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-facet]");
-      if (!btn) return;
-      const val = btn.dataset.facet;
-      if (state.view === "archive") state.category = val;
-      else if (state.view === "news") state.newsTrack = val;
-      else if (state.view === "vault") state.vaultType = val;
-      closePopovers();
-      renderActiveView(true);
+      panel.classList.toggle("hidden",!open);
+      button.setAttribute("aria-expanded",String(open));
     });
+  }
+  els.layoutSwitcher.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-layout]");
+    if (!button) return;
+    state.layout = button.dataset.layout;
+    try { localStorage.setItem(STORAGE_KEYS.layout,state.layout); } catch {}
+    renderArchiveView();
+    reflectBookmarks();
   });
 
-  document.addEventListener("click", (e) => {
-    const saveBtn = e.target.closest("[data-save-id]");
-    if (saveBtn) {
-      e.stopPropagation();
-      toggleSave(saveBtn.dataset.saveId);
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!target.closest(".popover-wrap, .mobile-cat-wrap")) closePopovers();
+    const heroAction = target.closest("[data-hero-route]");
+    if (heroAction && !state.data) {
+      event.preventDefault();
+      document.querySelector("#static-api").scrollIntoView({block:"start"});
       return;
     }
-
-    const filterTag = e.target.closest("[data-filter-tag]");
-    if (filterTag) {
-      e.stopPropagation();
-      const t = filterTag.dataset.filterTag;
-      state.tag = state.tag === t ? null : t;
-      if (state.view !== "archive") switchView("archive");
-      else renderArchiveView(true);
+    if (!state.data) return;
+    if (heroAction && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      const [view,tab] = heroAction.dataset.heroRoute.split("/");
+      switchView(view,{tab,firstRow:tab === "domestic-api",useFilters:view === "news" ? {newsTrack:"all"} : undefined});
       return;
     }
-
-    const readerTag = e.target.closest("[data-reader-tag]");
-    if (readerTag) {
-      state.tag = readerTag.dataset.readerTag;
-      closeReader();
-      switchView("archive");
+    const button = target.closest("button, [data-open-entry]");
+    if (!button) return;
+    const {saveId, filterTag, readerTag, clearChip, copyUrl, matrixTab, matrixScenario, openEntry, facet, scope, impact, sort, searchFilter, palIdx} = button.dataset;
+    if (saveId) {
+      toggleSave(saveId);
+    } else if (target.closest("[data-stop-card]") && !filterTag) {
       return;
-    }
-
-    const clearChip = e.target.closest("[data-clear-chip]");
-    if (clearChip) {
-      const type = clearChip.dataset.clearChip;
-      if (type === "all") {
-        state.category = "all";
-        state.scope = "all";
-        state.impact = "all";
-        state.tag = null;
-      } else if (type === "scope") state.scope = "all";
-      else if (type === "impact") state.impact = "all";
-      else if (type === "tag") state.tag = null;
-      renderSidebar();
-      renderArchiveView(true);
-      return;
-    }
-
-    const copyUrlBtn = e.target.closest("[data-copy-url]");
-    if (copyUrlBtn) {
-      copyText(copyUrlBtn.dataset.copyUrl, "链接已复制");
-      return;
-    }
-
-    const mTab = e.target.closest("[data-matrix-tab]");
-    if (mTab) {
-      state.matrixTab = mTab.dataset.matrixTab;
-      renderMatrixView(true);
-      return;
-    }
-    const mScen = e.target.closest("[data-matrix-scenario]");
-    if (mScen) {
-      state.matrixScenario = mScen.dataset.matrixScenario;
-      renderMatrixView(true);
-      return;
-    }
-
-    if (e.target.closest("[data-stop-card]")) return;
-
-    const openEl = e.target.closest("[data-open-entry]");
-    if (openEl) {
-      openReader(openEl.dataset.openEntry);
-    }
-  });
-
-  els.viewStage.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      const card = e.target.closest("[data-open-entry]");
-      if (card) {
-        e.preventDefault();
-        openReader(card.dataset.openEntry);
+    } else if (facet) {
+      const key = {archive:"category",news:"newsTrack",vault:"vaultType"}[state.view];
+      state[key] = facet;
+      closePopovers();
+      renderActiveView();
+      (button.closest(".dropdown-menu") ? els.mobileCatBtn : els.sidebarFacets.querySelector(".active"))?.focus({preventScroll:true});
+    } else if (scope || impact || sort || filterTag || clearChip || button === els.popoverResetBtn) {
+      if (scope) state.scope = scope;
+      if (impact) state.impact = impact;
+      if (sort) {
+        state.sort = sort;
+        closePopovers();
+        els.sortBtn.focus();
       }
+      if (filterTag) state.tag = state.tag === filterTag ? null : filterTag;
+      if (["all","scope"].includes(clearChip) || button === els.popoverResetBtn) state.scope = "all";
+      if (["all","impact"].includes(clearChip) || button === els.popoverResetBtn) state.impact = "all";
+      if (["all","tag"].includes(clearChip) || button === els.popoverResetBtn) state.tag = null;
+      if (clearChip === "all") state.category = "all";
+      renderActiveView();
+      if (!button.isConnected) {
+        (filterTag ? els.tagPills.querySelector("[aria-pressed='true']") || els.filterToggleBtn : els.freshnessPill).focus({preventScroll:true});
+      }
+    } else if (readerTag) {
+      goFromReaderToTag(readerTag);
+    } else if (copyUrl) {
+      copyText(copyUrl,"已复制链接");
+    } else if (matrixTab) {
+      switchView("matrix",{tab:matrixTab});
+      els.viewStage.querySelector("[data-matrix-tab].active").focus({preventScroll:true});
+    } else if (matrixScenario) {
+      state.matrixScenario = matrixScenario;
+      renderMatrixView();
+      els.viewStage.querySelector("[data-matrix-scenario].active").focus({preventScroll:true});
+    } else if (searchFilter) {
+      state.searchCategory = searchFilter;
+      renderPaletteResults();
+    } else if (palIdx !== undefined) {
+      selectSearchItem(Number(palIdx));
+    } else if (openEntry) {
+      event.preventDefault();
+      openReader(openEntry,button);
     }
   });
 
-  // Centered Reader Modal controls
   els.readerCloseBtn.addEventListener("click", closeReader);
-  els.detailReader.addEventListener("click", (e) => {
-    if (e.target === els.detailReader) closeReader();
+  els.detailReader.addEventListener("click", (event) => {
+    if (event.target === els.detailReader) closeReader();
   });
-  els.readerBookmarkBtn.addEventListener("click", () => {
-    if (state.readerEntryId) toggleSave(state.readerEntryId);
-  });
-  els.readerCopyBtn.addEventListener("click", () => copyText(els.readerCopyValue.textContent, "已复制命令/链接"));
+  els.readerBookmarkBtn.addEventListener("click", () => toggleSave(state.readerEntryId));
+  els.readerCopyBtn.addEventListener("click", () => copyText(els.readerCopyValue.textContent,"已复制内容"));
   els.readerPrevBtn.addEventListener("click", () => navigateReader(-1));
   els.readerNextBtn.addEventListener("click", () => navigateReader(1));
   els.readerShareBtn.addEventListener("click", copyWeChatDigest);
+  document.querySelector("#reader-permalink-btn").addEventListener("click", () => copyText(permalink(),"已复制本文链接"));
 
-  // Command Palette controls
-  els.cmdTriggerBtn.addEventListener("click", openPalette);
-  els.cmdCloseBtn.addEventListener("click", closePalette);
+  els.cmdTriggerBtn.addEventListener("click", () => openPalette(els.cmdTriggerBtn));
+  els.cmdCloseBtn.addEventListener("click", () => closePalette());
   els.cmdClearBtn.addEventListener("click", () => {
     els.cmdInput.value = "";
     renderPaletteResults();
     els.cmdInput.focus();
   });
-  els.cmdPalette.addEventListener("click", (e) => {
-    if (e.target === els.cmdPalette) closePalette();
+  els.cmdPalette.addEventListener("click", (event) => {
+    if (event.target === els.cmdPalette) closePalette();
   });
   els.cmdInput.addEventListener("input", renderPaletteResults);
-  els.cmdResults.addEventListener("click", (e) => {
-    const itemEl = e.target.closest("[data-pal-idx]");
-    if (!itemEl) return;
-    const item = state.paletteItems[Number(itemEl.dataset.palIdx)];
-    closePalette();
-    item?.action();
-  });
 
-  // Global keyboard shortcuts
-  document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !state.readerEntryId) {
+      event.preventDefault();
       if (els.cmdPalette.classList.contains("hidden")) openPalette();
       else closePalette();
       return;
     }
-
-    if (!els.cmdPalette.classList.contains("hidden")) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closePalette();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        updatePaletteHighlight(state.paletteIndex + 1);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        updatePaletteHighlight(state.paletteIndex - 1);
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        const item = state.paletteItems[state.paletteIndex];
-        closePalette();
-        item?.action();
+    if (!els.cmdPalette.classList.contains("hidden") && !event.isComposing) {
+      if (event.key === "Tab") cycleFocus(event, els.cmdPalette);
+      if (event.key === "Escape") closePalette();
+      if (event.target === els.cmdInput && ["ArrowDown","ArrowUp","Enter"].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === "Enter") selectSearchItem(state.paletteIndex);
+        else movePaletteHighlight(event.key === "ArrowDown" ? 1 : -1);
       }
-      return;
-    }
-
-    if (!els.detailReader.classList.contains("hidden")) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeReader();
-      } else if (e.key === "ArrowLeft") {
-        navigateReader(-1);
-      } else if (e.key === "ArrowRight") {
-        navigateReader(1);
+    } else if (state.readerEntryId) {
+      if (event.key === "Tab") cycleFocus(event, els.detailReader);
+      if (event.key === "Escape") closeReader();
+      if (["ArrowLeft","ArrowRight"].includes(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        navigateReader(event.key === "ArrowLeft" ? -1 : 1);
       }
+    } else if (event.key === "Escape") {
+      const open = document.querySelector("button[aria-expanded='true']");
+      closePopovers();
+      open?.focus({preventScroll:true});
     }
   });
+  window.addEventListener("popstate",handleHistory);
+  window.addEventListener("scroll",updateProgress,{passive:true});
 }
 
-function applyInitialHash() {
-  const hash = location.hash.replace(/^#/, "");
-  if (VALID_VIEWS.includes(hash)) {
-    state.view = hash;
-  } else if (hash.startsWith("entry/")) {
-    const id = hash.slice(6);
-    setTimeout(() => openReader(id), 120);
+async function loadData() {
+  const retry = document.querySelector("#retry-data");
+  if (retry) retry.disabled = true;
+  let data;
+  try {
+    const response = await fetch("./data/almanac.json?v=20261207d", {cache:"no-cache"});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    data = await response.json();
+    if (!Array.isArray(data.entries) || !Array.isArray(data.matrix?.domesticApis) || !Array.isArray(data.spotlight?.week)) throw new Error("数据格式无效");
+  } catch {
+    els.viewStage.innerHTML = `<div class="empty-state load-error" role="alert">
+      <p>暂时无法读取图鉴数据。请检查网络后重新加载，也可先使用上方的国内 API 速查。</p>
+      <button type="button" class="btn btn-accent" id="retry-data">重新加载</button>
+    </div>`;
+    const nextRetry = document.querySelector("#retry-data");
+    nextRetry.addEventListener("click",loadData);
+    if (retry) nextRetry.focus();
+    return;
+  }
+  state.data = data;
+  updateHero();
+  setupTicker();
+  state.searchIndex = makeSearchIndex(data);
+  const route = getRoute();
+  const snapshot = history.state;
+  const savedReader = route.part === "entry" && snapshot?.readerDepth && snapshot.baseView;
+  if (savedReader) {
+    const [view, tab] = snapshot.baseView.slice(1).split("/");
+    state.view = view;
+    if (tab) state.matrixTab = tab;
+  } else if (route.part !== "entry") {
+    state.view = route.part;
+    if (route.value) state.matrixTab = route.value;
+  }
+  if (snapshot?.filters && (snapshot.almanacView === viewHash() || savedReader)) Object.assign(state,snapshot.filters);
+  const initialY = savedReader ? snapshot.baseScrollY : snapshot?.almanacView === viewHash() ? snapshot.scrollY : 0;
+  renderActiveView();
+  window.scrollTo({top:initialY || 0,behavior:"instant"});
+  if (route.part === "entry") {
+    const trigger = els.viewStage.querySelector(`[data-open-entry="${CSS.escape(route.value)}"]`);
+    readerFocus = trigger || els.cmdTriggerBtn;
+    openReader(route.value,readerFocus,Boolean(savedReader));
+  } else if (snapshot?.searchOpen) {
+    showPalette(els.cmdTriggerBtn);
+  } else {
+    saveHistoryPosition();
+    if (retry) (els.viewStage.querySelector(".entry-title-btn, .matrix-tab, a") || els.cmdTriggerBtn).focus({preventScroll:true});
   }
 }
 
-async function init() {
+function init() {
+  history.scrollRestoration = "manual";
   initPreferences();
   buildMobileNav();
   bindEvents();
-
-  try {
-    const res = await fetch("./data/almanac.json?v=20261207c", { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.data = await res.json();
-  } catch (err) {
-    els.viewStage.innerHTML = `<div class="empty-state"><p>加载数据文件失败（${escapeHtml(err.message)}），请通过 HTTP 服务或 GitHub Pages 访问。</p></div>`;
-    return;
-  }
-
-  applyInitialHash();
-  renderBentoSpotlight();
-  setupTicker();
-  initGSAPMotion();
-  renderActiveView(true);
-  runHeroIntro();
+  loadData();
 }
 
-document.addEventListener("DOMContentLoaded", init);
+document.addEventListener("DOMContentLoaded",init);
