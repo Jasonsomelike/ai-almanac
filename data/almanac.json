@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "AI 智汇图鉴",
-    "subtitle": "面向高校学生与实践者的 AI 时事、工具选型与避坑档案",
+    "subtitle": "面向高校学生与实践者的 AI 时事、国内直连模型站、选型矩阵与权威榜单档案",
     "updatedDate": "2026-12-07",
     "updatedShort": "12-07",
-    "todayAdded": 4,
+    "todayAdded": 5,
     "workbuddyInviteUrl": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89",
     "workbuddyGuideUrl": "https://jasonsomelike.github.io/workbuddy-guide/"
   },
@@ -22,76 +22,98 @@
     "kicker": "今日焦点 · 2026 年 12 月第 1 周",
     "pulseIds": [
       "deepseek-deepinfer-ascend",
-      "qwen4-35b-a3b-open",
-      "openai-anthropic-quantum-safety"
+      "step-5-release",
+      "xing41-domestic-ascend"
     ],
     "ticker": [
-      { "tag": "S 级发布", "text": "MiniMax M4 正式发布：2.74T MoE、66B 激活与 1M 原生多模态上下文", "entryId": "minimax-m4-release" },
+      { "tag": "S 级发布", "text": "MiniMax M4 正式发布：2.74T MoE、MSA2 稀疏注意力与 MFlashKV SSD 缓存卸载", "entryId": "minimax-m4-release" },
+      { "tag": "国产旗舰", "text": "阶跃星辰发布 Step 5：主打 AI Coding 与 Agent，万亿参数以下居全球前列", "entryId": "step-5-release" },
+      { "tag": "全栈国产", "text": "中国电信开源 Xing4.1-Preview（285B MoE + 1M）：全程基于华为昇腾 910C 训练", "entryId": "xing41-domestic-ascend" },
       { "tag": "开源突破", "text": "DeepSeek 开源生产级推理框架 DeepInfer，原生支持昇腾与 SM100 集群", "entryId": "deepseek-deepinfer-ascend" },
       { "tag": "本地部署", "text": "阿里开源 Qwen4-35B-A3B（Apache 2.0），仅 3B 激活支持 1M 上下文", "entryId": "qwen4-35b-a3b-open" },
       { "tag": "行业时事", "text": "OpenAI 与 Anthropic 罕见联合发声，呼吁加速互联网抗量子加密迁移", "entryId": "openai-anthropic-quantum-safety" },
-      { "tag": "福利置顶", "text": "WorkBuddy 新用户受邀注册并完成首条对话立得 2,000 积分（截至 12/31）", "entryId": "workbuddy-2000-credits" },
-      { "tag": "前沿学术", "text": "NeurIPS 2026 召开：长程 Agent 稳定性、GRPO 演进与记忆压缩成焦点", "entryId": "neurips-2026-focus" }
+      { "tag": "视听多模态", "text": "Qwen3-TTS 3 秒零样本语音克隆爆火，神秘视频模型 Black Falcon 登顶竞技场", "entryId": "qwen3-tts-voice-clone" }
     ]
   },
   "entries": [
     {
-      "id": "workbuddy-2000-credits",
-      "title": "WorkBuddy 新用户专属 2,000 积分领取与四步上手全指南",
-      "category": "perk",
-      "badge": "福利置顶",
-      "badgeTone": "emerald",
-      "source": "精选福利",
-      "date": "2026-12-07",
-      "isToday": true,
-      "isPinned": true,
-      "impact": "S",
-      "summary": "通过专属邀请链接下载安装 WorkBuddy 并在 PC 端完成一次对话或任务，新用户即可直接获得 2,000 积分，内置多款主流大模型一键切换，适合直接上手做全栈网页与办公自动化。",
-      "caveat": "本期官方邀请活动截至 2026 年 12 月 31 日 23:59；务必先通过专属邀请链接进入下载并完成首次对话以激活积分。",
-      "details": [
-        "【核心福利】受邀新用户首次注册并在桌面端完成一次对话或任务，立得 2,000 积分；分享产物满 3 位登录用户查看还可额外得 30 积分。",
-        "【系统选择】Windows 用户通常选择 x64 安装包；Mac 用户 Apple Silicon（M 系列芯片）选 ARM64，Intel 芯片选 x64。",
-        "【模型切换】初次上手保持 Auto 模式即可；如执行任务过程中遇到 error 提示，可在输入框底部菜单手动切换 DeepSeek、MiniMax、GLM、Kimi、Hunyuan 等内置模型。",
-        "【与传统对话的区别】不再只是输出文字建议，而是能够自动读写本地文件、执行多步骤复杂任务并交付可验收的完整成果。"
-      ],
-      "copyBox": {
-        "label": "WorkBuddy 专属 2,000 积分邀请链接",
-        "value": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89"
-      },
-      "links": [
-        { "label": "打开专属邀请页（领 2,000 积分）", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89", "primary": true },
-        { "label": "查看图文版四步下载教程", "url": "https://jasonsomelike.github.io/workbuddy-guide/" }
-      ],
-      "tags": ["免费羊毛", "WorkBuddy", "AI工作台", "新手必看"]
-    },
-    {
       "id": "minimax-m4-release",
-      "title": "MiniMax M4 正式发布：2.74T 原生多模态 MoE、66B 激活与 1M 上下文",
+      "title": "MiniMax M4 正式发布：2.74T MoE、MSA2 稀疏注意力与 MFlashKV 突破显存瓶颈",
       "category": "model",
       "badge": "重磅发布",
       "badgeTone": "seal",
-      "source": "前沿动态",
+      "source": "国产旗舰",
       "date": "2026-12-04",
       "isToday": false,
       "isPinned": false,
       "impact": "S",
-      "summary": "12 月初 MiniMax 在 2026 伙伴日正式推出旗舰模型 M4：2.74 万亿总参、660 亿激活参数，原生支持文本/图像/视频与 1M Token 超长上下文，并在国产超节点算力上实现高吞吐优化。",
-      "caveat": "高参数 MoE 在长程代码与复杂多模态建模中表现亮眼，但实际落地仍建议针对自身任务做真实评测，避免只看单一跑分。",
+      "summary": "12 月 3–4 日 MiniMax 正式发布原生多模态旗舰模型 M4（技术报告《算力约束下的智能扩展》）：2.74 万亿总参、660 亿激活、原生 1M 上下文，通过 MSA2 与 MFlashKV 将海量 KV Cache 卸载至 SSD，在国产昇腾算力上实现高吞吐运行。",
+      "caveat": "高参数 MoE 在长程代码与复杂多模态建模中表现亮眼，但实际选型仍建议结合 Artificial Analysis 独立榜单与自身仓库实测。",
       "details": [
-        "【架构规格】总参数量 2.74T、单 Token 激活 66B 的大规模稀疏 MoE 架构，兼顾超长上下文（1M Token）与推理吞吐。",
-        "【原生多模态】统一处理文本、图片与视频输入，面向复杂代码生成、工程排障与多步骤 Agent 编排做了专门强化。",
-        "【国产算力深度适配】官方披露针对昇腾 950DT、平头哥真武 M890 等国产算力集群完成架构与算子级协同优化，大幅提升算力利用率。",
-        "【价格策略】API 定价延续高性价比路线（约 $0.80 / $3.10 每百万 Token 区间），显著拉低长上下文 Agent 的调用成本。"
+        "【架构规格】总参数量 2.74T、单 Token 激活 66B 的大规模稀疏 MoE 架构，原生支持文本、图像、视频输入与 1M Token 超长上下文。",
+        "【显存破局】针对国产算力 HBM 显存瓶颈，创新推出自研稀疏注意力 MSA2 与缓存系统 MFlashKV，把海量历史 KV Cache 高效卸载到 SSD，显著提升吞吐。",
+        "【国产算力深度适配】官方披露已针对华为昇腾 950DT、阿里平头哥真武 M890 等国产超节点完成系统级协同优化。",
+        "【国内直连与价格】国内用户可直接通过 MiniMax 国内官网与开放平台体验，OpenRouter 定价也保持在约 $0.80 / $3.10 每百万 Token 的高性价比区间。"
       ],
       "links": [
-        { "label": "MiniMax 官方 GitHub", "url": "https://github.com/MiniMax-AI" },
-        { "label": "OpenRouter 模型目录", "url": "https://openrouter.ai/" }
+        { "label": "MiniMax-M4 官方仓库", "url": "https://github.com/MiniMax-AI/MiniMax-M4", "primary": true },
+        { "label": "MiniMax 国内官网", "url": "https://www.minimax.cn/" },
+        { "label": "MiniMax 国内开放平台", "url": "https://platform.minimaxi.com/" },
+        { "label": "OpenRouter MiniMax-M4 页", "url": "https://openrouter.ai/minimax/minimax-m4" }
       ],
-      "tags": ["MiniMax-M4", "MoE", "1M上下文", "国产算力"]
+      "tags": ["MiniMax-M4", "国产模型", "MoE", "1M上下文", "MFlashKV"]
+    },
+    {
+      "id": "step-5-release",
+      "title": "阶跃星辰发布新一代旗舰基座 Step 5：主打 AI Coding 与专业 Agent，万亿参数以下领跑",
+      "category": "model",
+      "badge": "国产新锐",
+      "badgeTone": "seal",
+      "source": "国产旗舰",
+      "date": "2026-12-03",
+      "isToday": true,
+      "isPinned": false,
+      "impact": "S",
+      "summary": "12 月初阶跃星辰正式推出新一代基座模型 Step 5，聚焦软件工程、复杂代码生成与专业知识工作 Agent，在 Artificial Analysis 最新综合智能指数中位列万亿参数以下参评模型全球前列。",
+      "caveat": "中等体量高效率路线在响应速度与推理单价上极具优势，具体工程长链路表现建议结合自身代码库对比实测。",
+      "details": [
+        "【精准定位】针对 AI 编程、跨文件工程排障与多步专业知识工作做了重点强化，突出单位参数效率与执行稳定性。",
+        "【权威榜单表现】在 Artificial Analysis 综合智能指数中跻身万亿参数以下模型全球前列，证明非超大参数架构同样能在实用 Agent 场景打出高水准。",
+        "【国内体验】支持阶跃星辰官网国内直连体验与 API 接入，适合国内开发者做多模型对比备选。"
+      ],
+      "links": [
+        { "label": "阶跃星辰官网", "url": "https://www.stepfun.com/", "primary": true },
+        { "label": "Artificial Analysis 综合榜", "url": "https://artificialanalysis.ai/leaderboards/models" }
+      ],
+      "tags": ["Step-5", "阶跃星辰", "国产模型", "AI Coding"]
+    },
+    {
+      "id": "xing41-domestic-ascend",
+      "title": "中国电信开源星辰大模型 Xing4.1-Preview：285B MoE + 1M 窗口，全程基于华为昇腾 910C 训练",
+      "category": "model",
+      "badge": "全栈国产",
+      "badgeTone": "emerald",
+      "source": "国产算力",
+      "date": "2026-12-04",
+      "isToday": true,
+      "isPinned": false,
+      "impact": "S",
+      "summary": "12 月 4 日中国电信星辰通用人工智能实验室在数智科技生态大会发布并开源 Xing4.1-Preview：285B 总参、17B 激活参数、原生 1M 上下文，最大突破是全程基于华为昇腾 910C 芯片与国产框架完成训练。",
+      "caveat": "开源权重主要面向科研集群与企业私有部署，消费级单机无法直接承载 285B 参数，可通过魔搭社区在线或 API 渠道评估。",
+      "details": [
+        "【全链路自主可控】首次在千亿级 1M 上下文主力模型上完整跑通「国产芯片（昇腾 910C）→ 国产训练框架 → 开源模型权重」全栈闭环。",
+        "【稀疏架构规格】285B 总参数、每 Token 激活 17B 参数的 MoE 设计，兼顾中文长文档检索、企业知识库与 Agent 工具调用。",
+        "【开源社区同步】同步在魔搭社区 ModelScope 与 Hugging Face 开放权重，方便国内高校与企业无障碍下载研究。"
+      ],
+      "links": [
+        { "label": "魔搭 ModelScope 模型库", "url": "https://modelscope.cn/models", "primary": true },
+        { "label": "SuperCLUE 中文基准榜", "url": "https://www.superclueai.com/" }
+      ],
+      "tags": ["星辰Xing4.1", "昇腾910C", "全栈国产", "开源模型"]
     },
     {
       "id": "deepseek-deepinfer-ascend",
-      "title": "DeepSeek 开源生产级推理框架 DeepInfer：打通昇腾 NPU 与 SM100 大规模服务",
+      "title": "DeepSeek 开源生产级推理框架 DeepInfer：打通昇腾 NPU 与 SM100，同步披露 L1–L3 安全红线",
       "category": "model",
       "badge": "开源突破",
       "badgeTone": "emerald",
@@ -100,22 +122,24 @@
       "isToday": false,
       "isPinned": false,
       "impact": "S",
-      "summary": "12 月 1 日 DeepSeek 正式开源在真实高并发流量中验证过的推理引擎 DeepInfer，整合 FlashMLA、DeepGEMM、DeepEP 与异步调度，首次将国产华为昇腾平台生产推理代码成体系开放。",
+      "summary": "12 月初 DeepSeek 连续放出两大动作：12 月 1 日开源承接线上高并发流量的生产推理引擎 DeepInfer（原生支持昇腾与 SM100，整合 FlashMLA/DeepGEMM/DeepEP）；12 月 3 日披露《AI 系统性风险管理政策摘要》，明确 L1–L3 分级安全标准。",
       "caveat": "DeepInfer 面向集群级生产推理（特别是 MoE 大模型与 PD 分离部署），个人单卡尝鲜仍建议优先使用 llama.cpp 或 Ollama。",
       "details": [
-        "【多硬件底座】同时提供华为昇腾 NPU 与 NVIDIA SM100/Blackwell 架构的高性能生产级实现，打破大模型推理对单一硬件栈的强绑定。",
-        "【核心算子全家桶】深度集成 FlashMLA 注意力优化、DeepGEMM 矩阵算子与 DeepEP 专家并行通信，直击 MoE 模型的显存带宽与跨卡通信瓶颈。",
-        "【真实流量验证】开源代码并非演示 Demo，而是已在线承接 DeepSeek-V4.1-Flash 系列大规模高并发请求的线上同源基础设施。",
-        "【生态意义】大幅降低高校实验室与国内云厂商在异构国产卡上部署万亿级 MoE 模型的工程门槛。"
+        "【多硬件生产底座】同时提供华为昇腾 NPU 与 NVIDIA SM100/Blackwell 架构的线上级代码实现，打破高并发推理对单一硬件栈的绑定。",
+        "【核心算子全家桶】深度整合 FlashMLA、DeepGEMM、DeepEP、TileKernels 与 MTP 变长加速，直击 MoE 显存带宽与跨卡通信瓶颈。",
+        "【安全治理升级】12 月 3 日发布的《系统性风险管理政策摘要》为后续开源模型划定 L1–L3 分级安全红线与无护栏评测流程。",
+        "【生态热度】DeepSeek-V4.1-Flash 系列在 OpenRouter 全球真实调用量榜持续领跑，兼具极速响应与极低单价。"
       ],
       "links": [
-        { "label": "DeepSeek 官方 GitHub", "url": "https://github.com/deepseek-ai" }
+        { "label": "DeepInfer 官方 GitHub", "url": "https://github.com/deepseek-ai/DeepInfer", "primary": true },
+        { "label": "DeepSeek 国内开放平台", "url": "https://platform.deepseek.com/" },
+        { "label": "OpenRouter DeepSeek 模型页", "url": "https://openrouter.ai/models?q=deepseek" }
       ],
       "tags": ["DeepSeek", "DeepInfer", "昇腾适配", "推理引擎"]
     },
     {
       "id": "qwen4-35b-a3b-open",
-      "title": "阿里开源 Qwen4-35B-A3B（Apache 2.0）：3B 激活 + 1M 上下文，本地工作站新甜点",
+      "title": "阿里开源 Qwen4-35B-A3B（Apache 2.0）：3B 激活 + 原生 1M 上下文，本地工作站新甜点",
       "category": "model",
       "badge": "开源首选",
       "badgeTone": "cobalt",
@@ -124,23 +148,71 @@
       "isToday": false,
       "isPinned": false,
       "impact": "S",
-      "summary": "紧随闭源旗舰 Qwen4-Max（2.4T / 71B 激活），通义千问于 12 月 4 日放出 Qwen4 系列首个中小尺寸开源权重 Qwen4-35B-A3B：每次推理仅激活 30 亿参数却拥有原生 1M 上下文。",
-      "caveat": "35B 总参做 4-bit 量化后约需 20GB 左右显存/统一内存；消费级 24GB 显卡或 32GB+ 统一内存 Mac 体验最佳。",
+      "summary": "紧随闭源旗舰 Qwen4-Max（2.4T / 71B 激活），通义千问于 12 月 4 日放出 Qwen4 首个中小尺寸开源权重 Qwen4-35B-A3B：每次前向仅激活 30 亿参数却拥有原生 1M 上下文与混合线性注意力。",
+      "caveat": "35B 总参 4-bit 量化后约需 20GB 左右显存/统一内存；消费级 24GB 显卡或 32GB+ 统一内存 Mac 体验最佳。",
       "details": [
-        "【极致效率比】总参数 35B、单 Token 仅激活 3B 参数，采用混合线性注意力与稀疏注意力机制，长上下文显存占用远低于传统稠密模型。",
-        "【宽松商用协议】采用 Apache 2.0 协议开源，第一时间获得 vLLM、llama.cpp 与主流 GGUF 生态工具链支持。",
+        "【极致效率比】总参数 35B、单 Token 仅激活 3B，采用交错线性注意力与稀疏注意力机制，长上下文显存占用远低于传统稠密模型。",
+        "【宽松商用协议】采用 Apache 2.0 协议开源，第一时间获得 vLLM、llama.cpp 与魔搭社区工具链支持。",
         "【适用场景】非常适合高校课题组本地私有化代码助手、长论文 PDF 批量解析以及内网离线文档处理。",
-        "【与旗舰配合】日常高频轻量任务可本地跑 Qwen4-35B-A3B，遇到高难架构决策再调用云端旗舰模型，实现成本与效果双赢。"
+        "【国内云端同步】如果本地硬件不足，也可直接在阿里云百炼或通义千问网页端免费体验 Qwen4 系列。"
       ],
       "copyBox": {
         "label": "vLLM 启动参考命令（按需替换本地路径）",
         "value": "vllm serve Qwen/Qwen4-35B-A3B --enable-auto-tool-choice --max-model-len 131072"
       },
       "links": [
-        { "label": "Qwen 官方 GitHub", "url": "https://github.com/QwenLM" },
-        { "label": "vLLM 推理文档", "url": "https://docs.vllm.ai/" }
+        { "label": "Qwen4 官方 GitHub", "url": "https://github.com/QwenLM/Qwen4", "primary": true },
+        { "label": "OpenRouter Qwen4-35B-A3B 页", "url": "https://openrouter.ai/qwen/qwen4-35b-a3b" },
+        { "label": "阿里云百炼控制台", "url": "https://bailian.console.aliyun.com/" }
       ],
-      "tags": ["Qwen4", "Apache-2.0", "本地部署", "MoE"]
+      "tags": ["Qwen4", "Apache-2.0", "本地部署", "国产模型"]
+    },
+    {
+      "id": "qwen3-tts-voice-clone",
+      "title": "Qwen3-TTS 开源语音模型爆火：3 秒零样本克隆 + 自然语言「文字捏音色」",
+      "category": "model",
+      "badge": "多模态开源",
+      "badgeTone": "cobalt",
+      "source": "开源情报",
+      "date": "2026-12-05",
+      "isToday": true,
+      "isPinned": false,
+      "impact": "A",
+      "summary": "通义团队开源的 Qwen3-TTS 近期在 GitHub 社区掀起语音工作流热潮：支持低延迟流式语音生成、仅凭 3 秒参考音频实现高拟真零样本声音克隆，更支持用自然语言描述直接创造全新音色（Voice Design）。",
+      "caveat": "使用声音克隆能力请严格遵守声音版权与肖像/隐私规范，切勿未经授权模仿他人声音进行公开传播。",
+      "details": [
+        "【Voice Design 文字造声】无需录制样本，直接输入“沉稳温和的电台男声、语速稍慢带轻微笑意”即可凭空合成一致的专属音色。",
+        "【3 秒零样本克隆】极短音频即可提取说话人声纹特征，支持中英多语种跨语言自然播报与情绪抑扬顿挫控制。",
+        "【实用落地】基于 Apache 2.0 协议开源，开发者常将其与 Whisper / 大模型串联，一键制作播客、课程讲解配音与语音桌宠。"
+      ],
+      "links": [
+        { "label": "Qwen3-TTS 官方 GitHub", "url": "https://github.com/QwenLM/Qwen3-TTS", "primary": true },
+        { "label": "魔搭 ModelScope 语音模型", "url": "https://modelscope.cn/models" }
+      ],
+      "tags": ["Qwen3-TTS", "语音合成", "开源项目", "多模态"]
+    },
+    {
+      "id": "wan4-black-falcon-video",
+      "title": "AI 视频竞技场空降黑马「Black Falcon」（疑似 Wan 4.0）：45 秒 1080p 多镜头叙事",
+      "category": "news",
+      "badge": "视频前沿",
+      "badgeTone": "amber",
+      "source": "行业时事",
+      "date": "2026-12-05",
+      "isToday": false,
+      "isPinned": false,
+      "impact": "A",
+      "summary": "12 月初在主流 AI 视频盲测竞技场中，代号为「Black Falcon」的神秘模型空降登顶，展现出长达 45 秒、1080p 且保持角色与分镜一致性的多镜头生成能力，社区普遍推测其为阿里万相 Wan 4.0 的早期测试版。",
+      "caveat": "竞技场匿名测试模型尚未正式官宣与定价，请以官方正式发布公告为准，警惕借“内部邀请码”兜售假账号的骗局。",
+      "details": [
+        "【从单镜头迈向短片】相比此前 5–10 秒的单镜头片段，新一代视频模型开始攻克 30–45 秒连续分镜切换、音画同步与物理连贯性。",
+        "【多模态双轨竞速】海外有 Google Genie 4 实时交互世界模型与 Omni 1.2 Flash 视频编辑，国内有万相 Wan 系列与混元 3D/视频生态齐头并进。",
+        "【创作者利好】结合开源 Qwen3-TTS 配音与 AI 短视频切片工具，单人即可完成从脚本、分镜、配音到成片的轻量化制作闭环。"
+      ],
+      "links": [
+        { "label": "LMArena 综合与多模态竞技场", "url": "https://lmarena.ai/" }
+      ],
+      "tags": ["视频生成", "Wan-4.0", "BlackFalcon", "多模态"]
     },
     {
       "id": "openai-anthropic-quantum-safety",
@@ -162,7 +234,7 @@
         "【对开发者的启示】日常项目无需恐慌，但保持依赖库（OpenSSL/TLS/SSH）更新、规范密钥与权限边界比以往任何时候都更重要。"
       ],
       "links": [
-        { "label": "OpenAI 官方新闻", "url": "https://openai.com/news/" },
+        { "label": "OpenAI 官方新闻", "url": "https://openai.com/news/", "primary": true },
         { "label": "Anthropic 官方动态", "url": "https://www.anthropic.com/news" }
       ],
       "tags": ["AI安全", "OpenAI", "Anthropic", "后量子加密"]
@@ -173,7 +245,7 @@
       "category": "model",
       "badge": "旗舰矩阵",
       "badgeTone": "cobalt",
-      "source": "前沿动态",
+      "source": "全球前沿",
       "date": "2026-11-24",
       "isToday": false,
       "isPinned": false,
@@ -182,13 +254,14 @@
       "caveat": "不同档位思考预算与速率策略差异明显；工程开发建议按任务复杂度动态分级，避免所有简单问答都强开最高推理档。",
       "details": [
         "【清晰三档分工】Carbon（极限推理/长程排障/前沿科研）、Neon（高性价比主力工程与深度协作）、Hydrogen（超低延迟日常交互与高频 Agent）。",
-        "【原生 1M 上下文 + 多 Agent】全面支持百万级上下文与工具调用，在 Antigravity 等工程平台中实现多智能体协同开发工作流。",
+        "【榜单表现】在 LMArena 文本盲测榜与 LiveBench 2.0 客观防污染榜上，Gemini 4 Carbon / Neon 均稳居最前排。",
         "【多模态新边界】Genie 4 支持 24fps 连续实时交互世界模拟，Omni 1.2 Flash 聚焦生成式视频编辑与多帧控制。",
-        "【开发者生态】可通过 Google AI Studio 快速原型验证，并统一通过新版 google-genai SDK 接入文本、语音 Live 与多模态能力。"
+        "【开发者生态】可通过 Google AI Studio 快速原型验证，并通过新版 google-genai SDK 统一接入文本、语音 Live 与多模态能力。"
       ],
       "links": [
-        { "label": "Google DeepMind 博客", "url": "https://blog.google/technology/google-deepmind/" },
-        { "label": "Google AI Studio", "url": "https://aistudio.google.com/" }
+        { "label": "Google DeepMind 官方博客", "url": "https://blog.google/technology/google-deepmind/", "primary": true },
+        { "label": "Google AI Studio", "url": "https://aistudio.google.com/" },
+        { "label": "LiveBench 2.0 客观榜", "url": "https://livebench.ai/" }
       ],
       "tags": ["Gemini-4", "Genie-4", "多模态", "Google"]
     },
@@ -198,7 +271,7 @@
       "category": "model",
       "badge": "模型迭代",
       "badgeTone": "cobalt",
-      "source": "前沿动态",
+      "source": "全球前沿",
       "date": "2026-11-20",
       "isToday": false,
       "isPinned": false,
@@ -206,12 +279,13 @@
       "summary": "OpenAI 在 11 月中旬推出 GPT-6.2 系列，以 Astra（深度推理与高难度专业交付）和 Sol（快速响应、低 Token 开销、日常编码与多步骤执行）两条线覆盖从架构设计到终端编码的全场景。",
       "caveat": "深度思考档位（xhigh/ultra）虽能显著提升一次性通过率，但耗时与额度消耗也成倍增加，常规改 UI 选 medium/high 更顺手。",
       "details": [
-        "【Astra 定位】面向复杂系统设计、长链路排障、严谨数学与专业研究任务，在多步职场与工程基准上显著降低无效 Token 冗余。",
+        "【Astra 定位】面向复杂系统设计、长链路排障、严谨数学与专业研究任务，在 Artificial Analysis 与 LiveBench 2.0 稳居第一梯队。",
         "【Sol 定位】主打日常编码与 Agent 工具链执行，速度快、指令遵循稳定，已成为 Codex 终端工作流中的高频主力模型。",
         "【Codex 协同体验】结合可调推理强度（low / medium / high / xhigh / max / ultra），能够按任务难度精细权衡速度与质量。"
       ],
       "links": [
-        { "label": "OpenAI 官方发布页", "url": "https://openai.com/news/" }
+        { "label": "OpenAI 官方发布页", "url": "https://openai.com/news/", "primary": true },
+        { "label": "OpenRouter GPT 模型目录", "url": "https://openrouter.ai/models?q=gpt" }
       ],
       "tags": ["GPT-6.2", "Codex", "推理模型", "OpenAI"]
     },
@@ -226,17 +300,102 @@
       "isToday": false,
       "isPinned": false,
       "impact": "A",
-      "summary": "Anthropic 在 11 月发布 Claude Fable 5.2（以及受控评估版 Mythos 5.2），在复杂技术任务与长时 Agent 上保持领先口碑；随后公司宣布阶段性调整下一代超大模型训练窗口，优先补齐安全防线。",
+      "summary": "Anthropic 在 11 月发布 Claude Fable 5.2（以及受控评估版 Mythos 5.2），在复杂技术任务、SWE-bench 代码修复与长时 Agent 上保持领先口碑；随后公司宣布阶段性调整下一代超大模型训练窗口，优先补齐安全防线。",
       "caveat": "Anthropic 对免费用户的 CLI 权限管控严格，Claude Code 官方终端调用仍需 Pro/Max 订阅或按量 API 账单。",
       "details": [
-        "【编码口碑】Fable 5.2 在大型代码库理解、边界条件审查与长程重构任务上依然稳居第一梯队。",
+        "【编码口碑】Fable 5.2 在大型代码库理解、边界条件审查与长程重构任务上稳居 Artificial Analysis 与 SWE-bench 前列。",
         "【双版本分级】受限评估版本 Mythos 5.2 聚焦生物与网络安全红队评测，体现前沿模型风险分级发布的新常态。",
         "【使用成本提醒】高频使用 Claude Code 时务必留意长会话上下文膨胀，合理使用 /compact 压缩历史记录。"
       ],
       "links": [
-        { "label": "Anthropic 新闻室", "url": "https://www.anthropic.com/news" }
+        { "label": "Anthropic 官方新闻室", "url": "https://www.anthropic.com/news", "primary": true },
+        { "label": "OpenRouter Claude 模型目录", "url": "https://openrouter.ai/models?q=claude" }
       ],
       "tags": ["Claude-5.2", "Anthropic", "ClaudeCode", "AI安全"]
+    },
+    {
+      "id": "mcp-copilot-fusion-agents",
+      "title": "多模型 Coding Agent 与 MCP 生态年末狂飙：Copilot Fusion 登顶，browser-use 持续霸榜",
+      "category": "coding",
+      "badge": "生态趋势",
+      "badgeTone": "emerald",
+      "source": "工程前线",
+      "date": "2026-12-02",
+      "isToday": false,
+      "isPinned": false,
+      "impact": "S",
+      "summary": "12 月初 GitHub 推出的 Copilot Fusion 在最新 Coding Agent 评测中拔得头筹，验证了“终端内联合调度多家模型协作”的威力；与此同时，围绕 MCP 协议的开源桥接工具与 browser-use 浏览器自动化智能体在 GitHub 持续高星飙升。",
+      "caveat": "给 MCP / 浏览器 Agent 挂载过多非必要工具会大幅挤占系统提示词上下文并降低调用准确率，坚持按任务按需加载插件。",
+      "details": [
+        "【多模型编排取代单一模型】Copilot Fusion 允许在同一终端工作流里让不同专长模型各司其职（规划、编码、审查），代表 2026 年底工程智能体的主流演进方向。",
+        "【MCP 连接万物】从浏览器操控（browser-use）、数据库检索到智能家居与本地桌面自动化，MCP 已成为 AI Agent 对接外部能力的通用插槽。",
+        "【Skills 工程化沉淀】将团队代码规范、测试流程与设计约束封装为可复用的 Skill 文件，正在替代过去零散的手工 Prompt 粘贴。"
+      ],
+      "links": [
+        { "label": "browser-use 开源仓库", "url": "https://github.com/browser-use/browser-use", "primary": true },
+        { "label": "SWE-bench 代码工程榜", "url": "https://www.swebench.com/" }
+      ],
+      "tags": ["MCP", "CopilotFusion", "browser-use", "AI Coding"]
+    },
+    {
+      "id": "domestic-free-api-guide",
+      "title": "2026 年底国内四大免费/高性价比 API 平台实测：硅基流动、魔搭、阿里云百炼与火山方舟",
+      "category": "perk",
+      "badge": "国内必看",
+      "badgeTone": "emerald",
+      "source": "免费羊毛",
+      "date": "2026-12-07",
+      "isToday": true,
+      "isPinned": false,
+      "impact": "S",
+      "summary": "无需魔法、直接支付宝/微信实名注册即可用上国产全系旗舰模型！一文梳理硅基流动、魔搭社区 ModelScope、阿里云百炼与字节火山方舟四大国内平台的免费额度规则与 OpenAI 兼容接入策略。",
+      "caveat": "各平台免费额度政策、单日限频（RPM/RPD）及活动有效期可能随季度微调，生产上线前务必先看对应控制台最新计费说明。",
+      "details": [
+        "【硅基流动 SiliconFlow】新用户注册通常获赠约 2,000 万 Token 通用额度，兼容 OpenAI 接口格式，聚合 DeepSeek、Qwen、GLM 等大量开源模型，非常适合脚本与 Agent 联调。",
+        "【魔搭社区 ModelScope】阿里达摩院旗下开源社区，`API-Inference` 服务为认证开发者提供每日约 2,000 次免费调用（次日重置），文本、图像生成与多模态开源模型极全。",
+        "【阿里云百炼 Model Studio】通义千问 Qwen 全系官方平台，新开通用户通常享有单模型 100 万 Token 级别（90 天有效）的专项免费额度，稳定性适合毕业设计与项目压测。",
+        "【火山方舟 Volcengine Ark】字节跳动豆包（Doubao-Seed）主力模型提供新人专项体验额度与极高并发吞吐，同样原生兼容 OpenAI SDK 协议。"
+      ],
+      "copyBox": {
+        "label": "OpenAI 兼容 SDK 通用切换示例（Python）",
+        "value": "from openai import OpenAI\nclient = OpenAI(api_key='你的国内平台Key', base_url='对应平台的兼容BaseURL')"
+      },
+      "links": [
+        { "label": "硅基流动 SiliconFlow", "url": "https://siliconflow.cn/", "primary": true },
+        { "label": "魔搭 ModelScope 模型库", "url": "https://modelscope.cn/models" },
+        { "label": "阿里云百炼控制台", "url": "https://bailian.console.aliyun.com/" },
+        { "label": "火山方舟官网", "url": "https://www.volcengine.com/product/ark" }
+      ],
+      "tags": ["国内API", "免费羊毛", "硅基流动", "魔搭", "阿里云百炼"]
+    },
+    {
+      "id": "workbuddy-2000-credits",
+      "title": "WorkBuddy 新用户专属 2,000 积分领取与四步上手全指南",
+      "category": "perk",
+      "badge": "福利置顶",
+      "badgeTone": "emerald",
+      "source": "精选福利",
+      "date": "2026-12-07",
+      "isToday": false,
+      "isPinned": true,
+      "impact": "A",
+      "summary": "通过专属邀请链接下载安装 WorkBuddy 并在 PC 端完成一次对话或任务，新用户即可直接获得 2,000 积分，国内直连、微信扫码登录，内置多款国产与主流大模型一键切换。",
+      "caveat": "本期官方邀请活动截至 2026 年 12 月 31 日 23:59；务必先通过专属邀请链接进入下载并完成首次对话以激活积分。",
+      "details": [
+        "【核心福利】受邀新用户首次注册并在桌面端完成一次对话或任务，立得 2,000 积分；分享产物满 3 位登录用户查看还可额外得 30 积分。",
+        "【系统选择】Windows 用户通常选择 x64 安装包；Mac 用户 Apple Silicon（M 系列芯片）选 ARM64，Intel 芯片选 x64。",
+        "【模型切换】初次上手保持 Auto 模式即可；如执行任务过程中遇到 error 提示，可在输入框底部菜单手动切换 DeepSeek、MiniMax、GLM、Kimi、Hunyuan 等内置模型。",
+        "【与传统对话的区别】不再只是输出文字建议，而是能够自动读写本地文件、执行多步骤复杂任务并交付可验收的完整成果。"
+      ],
+      "copyBox": {
+        "label": "WorkBuddy 专属 2,000 积分邀请链接",
+        "value": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89"
+      },
+      "links": [
+        { "label": "打开专属邀请页（领 2,000 积分）", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89", "primary": true },
+        { "label": "查看图文版四步下载教程", "url": "https://jasonsomelike.github.io/workbuddy-guide/" }
+      ],
+      "tags": ["免费羊毛", "WorkBuddy", "AI工作台", "新手必看"]
     },
     {
       "id": "ai-coding-tools-dec2026",
@@ -246,23 +405,24 @@
       "badgeTone": "emerald",
       "source": "工程实战",
       "date": "2026-12-06",
-      "isToday": true,
+      "isToday": false,
       "isPinned": false,
       "impact": "S",
       "summary": "AI 编程已彻底迈过“行内补全”时代，进入多 Agent 自主编排与端到端验收阶段。一文理清五大主力工具的适用人群、免费额度策略与最优组合拳。",
       "caveat": "不同工具的套餐与活动周期变动较快，订阅前请先用免费层/体验积分实测自己主力语言与项目仓库。",
       "details": [
-        "【WorkBuddy（零门槛全能工作台）】国内直连、微信扫码即用，集齐多款国产与主流大模型；不仅能一键生成全栈网页，还能直接操作本地文件处理文档/PPT/数据，通过专属邀请可领 2,000 积分起手。",
+        "【WorkBuddy（国内零门槛工作台）】国内直连、微信扫码即用，内置多款国产大模型，擅长一键全栈网页与本地文件自动化交付。",
         "【Cursor（IDE 日常标杆）】Hobby 免费版仍提供每月约 2,000 次 Tab 补全与慢速请求池，适合可视化编辑与轻量重构。",
-        "【Codex（OpenAI 终端与桌面 Agent）】配合 GPT-6.2 Sol/Astra 与精细化推理强度控制，擅长独立完成端到端开发、浏览器验收与脚本编排。",
-        "【Antigravity（Google 多智能体平台）】深度整合 Gemini 4 与多模型调度，适合复杂跨文件重构、多子代理协同与全链路研究。",
+        "【Codex（OpenAI 终端与桌面 Agent）】配合 GPT-6.2 Sol/Astra 与多级推理强度控制，擅长独立完成端到端开发、脚本编排与浏览器自检。",
+        "【Antigravity（Google 多智能体平台）】深度整合 Gemini 4 全系与多子代理协同，适合复杂跨文件规划、研究与全链路工程。",
         "【Claude Code（终端重度重构利器）】架构审美与代码洁癖极强，但无官方 CLI 免费额度，适合有付费预算或团队报销的深度工程场景。"
       ],
       "links": [
-        { "label": "WorkBuddy 2,000 积分专属入口", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89", "primary": true },
-        { "label": "Cursor 官网", "url": "https://www.cursor.com/" }
+        { "label": "SWE-bench 编码实战榜", "url": "https://www.swebench.com/", "primary": true },
+        { "label": "Cursor 官网", "url": "https://www.cursor.com/" },
+        { "label": "WorkBuddy 四步教程", "url": "https://jasonsomelike.github.io/workbuddy-guide/" }
       ],
-      "tags": ["AI Coding", "WorkBuddy", "Codex", "Cursor", "Antigravity"]
+      "tags": ["AI Coding", "Codex", "Cursor", "Antigravity", "WorkBuddy"]
     },
     {
       "id": "scam-fake-codex-trojan",
@@ -282,9 +442,7 @@
         "【警惕高倍中转套路】部分“低价代充/无限版”实际上在客户端里硬编码了加价中转地址，不仅响应慢、易断流，还会把你的本地代码明文转发给不明第三方。",
         "【权限最小化原则】给 AI Agent 开放终端和文件权限时，尽量在独立项目目录或虚拟机/容器内运行陌生仓库，切勿把 `.env` 密钥或私钥目录直接暴露。"
       ],
-      "links": [
-        { "label": "WorkBuddy 官方活动下载入口", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89" }
-      ],
+      "links": [],
       "tags": ["安全红线", "防诈骗", "新手避坑", "Codex"]
     },
     {
@@ -329,10 +487,10 @@
       "details": [
         "【长程 Agent 稳定性】多项评测基准指出，无人值守运行超过数小时后，前沿 Agent 容易出现目标漂移与自我覆盖，验证检查点（Checkpoint）与外部测试套件成为标配。",
         "【强化学习后训练】围绕数学、代码与工具执行的自动可验证奖励（RLVR）持续演进，更细粒度的过程监督与故障根因诊断成为热点。",
-        "【记忆与长上下文】相比一味拉长上下文窗口，线性注意力混合架构（如 Qwen4 路线）与分层外部记忆索引正在成为主流解。"
+        "【记忆与长上下文】相比一味拉长上下文窗口，线性注意力混合架构（如 Qwen4 路线）与 SSD 卸载缓存（如 MFlashKV）正在成为工程主流解。"
       ],
       "links": [
-        { "label": "NeurIPS 官网", "url": "https://neurips.cc/" },
+        { "label": "NeurIPS 官网", "url": "https://neurips.cc/", "primary": true },
         { "label": "arXiv CS.AI 最新论文", "url": "https://arxiv.org/list/cs.AI/recent" }
       ],
       "tags": ["NeurIPS-2026", "Agent", "强化学习", "论文速览"]
@@ -361,7 +519,7 @@
     },
     {
       "id": "domestic-compute-ecosystem",
-      "title": "国产算力软件栈破局观察：从昇腾 950DT 到 FlashMLA / DeepGEMM 全链路协同",
+      "title": "国产算力软件栈破局观察：从昇腾 910C/950DT 到 MFlashKV 与 DeepInfer 全链路协同",
       "category": "paper",
       "badge": "算力趋势",
       "badgeTone": "cobalt",
@@ -370,43 +528,44 @@
       "isToday": false,
       "isPinned": false,
       "impact": "A",
-      "summary": "2026 年底国内头部模型厂出现清晰共识：算法架构设计与底层国产硬件深度耦合——MiniMax M4 与 DeepSeek DeepInfer 先后交出昇腾超节点的高吞吐答卷，推动国产推理生态跨过可用门槛。",
+      "summary": "2026 年底国内头部模型厂出现清晰共识：算法架构与底层国产硬件深度耦合——MiniMax M4 的 SSD 缓存卸载、DeepSeek DeepInfer 的昇腾生产算子，以及中国电信星辰 Xing4.1 的全栈昇腾训练，共同推动国产算力生态迈过工程拐点。",
       "caveat": "硬件纸面峰值算力不等于实际业务吞吐，评估推理方案时务必关注真实并发下的首字延迟（TTFT）与每秒输出 Token 数（TPS）。",
       "details": [
-        "【架构迎合硬件】通过更高效的稀疏注意力、低比特量化与通信-计算重叠，在内存带宽受限的芯片上依然跑出极高解码速度。",
-        "【开源推理降门槛】随着 DeepInfer 等线上级代码开放，中小团队不再需要从零手写底层 NPU 算子，适配周期从数月缩短到数周。",
-        "【对开发者的利好】国内 API 推理成本持续下探，普通高校学生也能以极低成本甚至免费额度用上万亿级旗舰模型。"
+        "【向架构要效率】通过高稀疏 MoE、MSA2 稀疏注意力与 MFlashKV SSD 缓存卸载，在显存带宽受限的芯片上同样跑出极高解码吞吐。",
+        "【开源推理降门槛】随着 DeepInfer 等线上级代码开放，高校实验室与中小团队不再需要从零手写底层 NPU 算子。",
+        "【全栈训练闭环】Xing4.1-Preview 验证了千亿级 1M 上下文模型在国产算力集群上的端到端训练稳定性。"
       ],
       "links": [
-        { "label": "DeepSeek 开源仓库", "url": "https://github.com/deepseek-ai" }
+        { "label": "DeepInfer 开源仓库", "url": "https://github.com/deepseek-ai/DeepInfer", "primary": true },
+        { "label": "MiniMax-M4 技术报告仓库", "url": "https://github.com/MiniMax-AI/MiniMax-M4" }
       ],
       "tags": ["国产算力", "昇腾", "推理优化", "基础设施"]
     },
     {
       "id": "student-zero-cost-ai-stack",
-      "title": "2026 年底大学生与个人开发者「零/低成本」AI 组合拳：把免费额度用到极致",
+      "title": "大学生与个人开发者「零/低成本」AI 组合拳：把国内外正规免费额度用到极致",
       "category": "perk",
       "badge": "省钱攻略",
       "badgeTone": "emerald",
-      "source": "精选福利",
-      "date": "2026-12-07",
-      "isToday": true,
+      "source": "免费羊毛",
+      "date": "2026-12-06",
+      "isToday": false,
       "isPinned": false,
       "impact": "A",
-      "summary": "不想一上来就每月花几百元买多份订阅？按「日常办公与全栈生成 + 代码编辑 + 原型实验 + 本地兜底」四层拆分，用官方正规免费额度就能覆盖 90% 的学习与项目需求。",
+      "summary": "不想一上来就每月花几百元买多份订阅？按「国内免费 API + 桌面办公工作台 + IDE 补全 + 本地离线兜底」四层拆分，全部走官方正规免费通道即可覆盖 90% 的学习与项目需求。",
       "caveat": "所有平台免费额度政策随时可能调整，请优先走官方正规入口，切勿购买来路不明的共享黑号。",
       "details": [
-        "【第一层 · 全栈网页与办公交付】用 WorkBuddy（通过专属邀请注册完成首条对话得 2,000 积分），直接跑多步骤文档整理、数据分析与一键网页开发。",
-        "【第二层 · 轻量 IDE 编码】搭配 Cursor Hobby 免费版，覆盖日常 Tab 代码补全与中小型文件改动。",
-        "【第三层 · API 与模型实验】利用 Google AI Studio 免费额度和 OpenRouter 免费模型通道做课程实验、Prompt 对比与脚本开发。",
-        "【第四层 · 离线私有兜底】电脑内存 24GB/32GB 以上可本地运行 Qwen4-35B-A3B 等开源 GGUF 量化模型，写作业与读论文零 Token 焦虑。"
+        "【第一层 · 国内免费 API 燃料库】硅基流动新人 2,000 万 Token + 魔搭每日 2,000 次免费推理 + 阿里云百炼/火山方舟新人包，国内直连零门槛。",
+        "【第二层 · 一键全栈与办公交付】WorkBuddy 新用户受邀完成首条对话立得 2,000 积分（截至 12/31），适合快速搭建网页与整理本地文件。",
+        "【第三层 · 轻量 IDE 编码与海外实验】Cursor Hobby 免费版负责日常 Tab 补全，Google AI Studio 负责 Gemini 4 原型实验。",
+        "【第四层 · 本地私有兜底】24GB 显卡或 32GB 统一内存 Mac 本地运行 Qwen4-35B-A3B 量化模型，写作业与读论文彻底告别 Token 焦虑。"
       ],
       "links": [
-        { "label": "WorkBuddy 2,000 积分专属链接", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89", "primary": true },
-        { "label": "Google AI Studio", "url": "https://aistudio.google.com/" },
-        { "label": "OpenRouter", "url": "https://openrouter.ai/" }
+        { "label": "硅基流动官网", "url": "https://siliconflow.cn/", "primary": true },
+        { "label": "魔搭 ModelScope", "url": "https://modelscope.cn/models" },
+        { "label": "WorkBuddy 2,000 积分入口", "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89" }
       ],
-      "tags": ["免费羊毛", "学生必备", "WorkBuddy", "省钱指南"]
+      "tags": ["免费羊毛", "学生必备", "国内API", "省钱指南"]
     },
     {
       "id": "freshman-ai-roadmap",
@@ -424,10 +583,10 @@
       "details": [
         "【补齐三件套基础】建议优先通读 MIT Missing Semester（命令行、Git 版本控制、基础调试），让你随时看得懂 AI 改了什么、改坏了能一键回滚。",
         "【反许愿式提示词】把“帮我做一个很酷的网站”改写成“目标受众 + 信息结构 + 视觉风格 + 响应式断点 + 验收清单”，产出质量立竿见影翻倍。",
-        "【第一周实战建议】先通过 WorkBuddy 快速做出一个个人主页或课程展示页并发布到 GitHub Pages，打通「需求 → 生成 → 验收 → 上线」完整闭环。"
+        "【第一周实战建议】先做出一个个人主页、知识图鉴或课程展示页并发布到 GitHub Pages，打通「需求 → 生成 → 验收 → 上线」完整闭环。"
       ],
       "links": [
-        { "label": "MIT Missing Semester 中文版", "url": "https://missing-semester-cn.github.io/" },
+        { "label": "MIT Missing Semester 中文版", "url": "https://missing-semester-cn.github.io/", "primary": true },
         { "label": "WorkBuddy 四步上手指南", "url": "https://jasonsomelike.github.io/workbuddy-guide/" }
       ],
       "tags": ["新手入门", "学习路线", "Prompt", "防踩坑"]
@@ -476,6 +635,7 @@
         "value": "llama-server -m Qwen4-35B-A3B-Q4_K_M.gguf --ctx-size 32768 --port 8080 --jinja"
       },
       "links": [
+        { "label": "Qwen4 官方仓库", "url": "https://github.com/QwenLM/Qwen4", "primary": true },
         { "label": "llama.cpp GitHub", "url": "https://github.com/ggml-org/llama.cpp" }
       ],
       "tags": ["llama.cpp", "Qwen4", "本地部署", "量化"]
@@ -484,38 +644,34 @@
   "newsStream": [
     {
       "id": "news-1",
-      "date": "2026-12-07",
-      "time": "今日焦点",
-      "track": "工具与福利",
-      "impact": "S",
-      "headline": "2026 年底大学生与开发者低成本 AI 工具栈更新：WorkBuddy 2,000 积分活动持续至年底",
-      "brief": "官方活动页确认受邀新用户完成首次对话得 2,000 积分持续至 12 月 31 日 23:59；搭配 Cursor Hobby 与 Google AI Studio 可零门槛搭建全链路 AI 工作流。",
-      "entryId": "workbuddy-2000-credits"
-    },
-    {
-      "id": "news-2",
       "date": "2026-12-06",
-      "time": "12 月 6 日",
       "track": "前沿科研",
       "impact": "A",
       "headline": "NeurIPS 2026 热点聚焦长程 Agent 可靠性、RLVR 强化学习与混合线性注意力记忆",
-      "brief": "学术界与工程界共同指向同一命题：如何让多步骤 Agent 在数小时任务中不偏航，并以更低显存驾驭百万级上下文。",
+      "brief": "学术界与工程界共同指向同一命题：如何让多步骤 Agent 在数小时无人值守任务中不偏航，并以更低显存驾驭百万级上下文。",
       "entryId": "neurips-2026-focus"
+    },
+    {
+      "id": "news-2",
+      "date": "2026-12-05",
+      "track": "安全与治理",
+      "impact": "S",
+      "headline": "OpenAI 与 Anthropic 罕见联合发布安全声明，呼吁全行业加快后量子加密（PQC）迁移",
+      "brief": "两家前沿实验室在评估未公开模型后罕见协同发声，呼吁底层密码基础设施提前应对自动化数学与安全分析能力跃升。",
+      "entryId": "openai-anthropic-quantum-safety"
     },
     {
       "id": "news-3",
       "date": "2026-12-05",
-      "time": "12 月 5 日",
-      "track": "安全与治理",
-      "impact": "S",
-      "headline": "OpenAI 与 Anthropic 罕见联合发布安全声明，呼吁全行业加快后量子加密（PQC）迁移",
-      "brief": "两家实验室在内部前沿模型评估后协同呼吁基础设施提前升级，推动密码体系应对下一代自动化数学与安全分析能力。",
-      "entryId": "openai-anthropic-quantum-safety"
+      "track": "多模态视听",
+      "impact": "A",
+      "headline": "视频竞技场黑马「Black Falcon」（疑似 Wan 4.0）空降登顶；Qwen3-TTS 语音克隆生态爆火",
+      "brief": "视频生成迈入 45 秒 1080p 多镜头连续叙事，同时 Apache 2.0 开源的 Qwen3-TTS 凭借 3 秒克隆与文字捏音色引爆社区工作流。",
+      "entryId": "qwen3-tts-voice-clone"
     },
     {
       "id": "news-4",
       "date": "2026-12-04",
-      "time": "12 月 4 日",
       "track": "开源模型",
       "impact": "S",
       "headline": "阿里通义千问开源 Qwen4-35B-A3B（Apache 2.0）：3B 激活 + 原生 1M 上下文",
@@ -525,27 +681,51 @@
     {
       "id": "news-5",
       "date": "2026-12-04",
-      "time": "12 月 3–4 日",
-      "track": "大模型发布",
+      "track": "国产算力",
       "impact": "S",
-      "headline": "MiniMax M4 正式亮相：2.74T 总参、66B 激活参数，深度适配国产昇腾超节点",
-      "brief": "原生多模态 + 1M 上下文 + 激进 API 性价比，成为 2026 年末国产万亿级 MoE 赛道的标志性节点。",
-      "entryId": "minimax-m4-release"
+      "headline": "中国电信发布并开源星辰 Xing4.1-Preview（285B MoE + 1M）：全程基于华为昇腾 910C 训练",
+      "brief": "完整跑通国产芯片、国产训练框架到千亿级百万上下文开源权重的全栈自主可控闭环，并同步上线魔搭社区。",
+      "entryId": "xing41-domestic-ascend"
     },
     {
       "id": "news-6",
-      "date": "2026-12-01",
-      "time": "12 月 1 日",
-      "track": "开源生态",
+      "date": "2026-12-04",
+      "track": "大模型发布",
       "impact": "S",
-      "headline": "DeepSeek 开源线上级推理引擎 DeepInfer，完整开放昇腾 NPU 与 SM100 生产代码",
-      "brief": "整合 FlashMLA、DeepGEMM 与 DeepEP，将大模型线上高并发基础设施彻底开源给社区。",
-      "entryId": "deepseek-deepinfer-ascend"
+      "headline": "MiniMax M4 正式发布：2.74T MoE、MSA2 稀疏注意力与 MFlashKV SSD 缓存卸载",
+      "brief": "针对国产算力 HBM 瓶颈提出 SSD KV 缓存卸载方案，原生多模态 + 1M 上下文 + 激进 API 性价比成为年末国产旗舰标杆。",
+      "entryId": "minimax-m4-release"
     },
     {
       "id": "news-7",
+      "date": "2026-12-03",
+      "track": "大模型发布",
+      "impact": "S",
+      "headline": "阶跃星辰推出新一代旗舰基座 Step 5：主打 AI Coding 与专业 Agent，万亿以下居全球前列",
+      "brief": "在 Artificial Analysis 最新综合智能指数中展现突出参数效率，成为国内编程与知识工作智能体新强手。",
+      "entryId": "step-5-release"
+    },
+    {
+      "id": "news-8",
+      "date": "2026-12-02",
+      "track": "AI Coding",
+      "impact": "S",
+      "headline": "GitHub Copilot Fusion 登顶最新 Coding Agent 评测，终端多模型协同与 MCP 生态爆发",
+      "brief": "在终端内联合调度多厂商模型协作拆解复杂工程成为新范式，browser-use 与各类 MCP 插件在 GitHub 持续高星飙升。",
+      "entryId": "mcp-copilot-fusion-agents"
+    },
+    {
+      "id": "news-9",
+      "date": "2026-12-01",
+      "track": "开源生态",
+      "impact": "S",
+      "headline": "DeepSeek 开源生产级推理引擎 DeepInfer，并披露 L1–L3 系统性风险管理红线",
+      "brief": "整合 FlashMLA、DeepGEMM 与 DeepEP，完整开放昇腾 NPU 与 SM100 线上高并发推理代码。",
+      "entryId": "deepseek-deepinfer-ascend"
+    },
+    {
+      "id": "news-10",
       "date": "2026-11-28",
-      "time": "11 月下旬",
       "track": "大模型发布",
       "impact": "A",
       "headline": "Anthropic 推出 Claude Fable 5.2 并阶段性调整下一代训练窗口以优先加固安全",
@@ -553,19 +733,17 @@
       "entryId": "claude-fable-52-pause"
     },
     {
-      "id": "news-8",
+      "id": "news-11",
       "date": "2026-11-24",
-      "time": "11 月下旬",
       "track": "大模型发布",
       "impact": "S",
       "headline": "Google Gemini 4 全系（Carbon / Neon / Hydrogen）与实时世界模型 Genie 4 全面上线",
-      "brief": "三档模型精准覆盖极限科研到高速 Agent 执行，并在开发平台全面支持多智能体协同工作流。",
+      "brief": "三档模型精准覆盖极限科研到高速 Agent 执行，在 LMArena 与 LiveBench 2.0 均稳居最前排。",
       "entryId": "gemini-4-series-genie4"
     },
     {
-      "id": "news-9",
+      "id": "news-12",
       "date": "2026-11-20",
-      "time": "11 月中旬",
       "track": "大模型发布",
       "impact": "S",
       "headline": "OpenAI 发布 GPT-6.2 Astra 与 Sol：深度专业推理与高速编码执行双线提速",
@@ -575,11 +753,121 @@
   ],
   "vault": [
     {
+      "id": "v-minimax-cn",
+      "name": "MiniMax 国内官网 & 开放平台",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "国内直连",
+      "desc": "MiniMax M4（2.74T MoE / 1M 上下文）与多模态语音/视频官方国内入口，支持直接对话体验与国内开放平台 API 接入。",
+      "url": "https://www.minimax.cn/",
+      "secondaryUrl": "https://platform.minimaxi.com/",
+      "secondaryLabel": "开放平台",
+      "tags": ["MiniMax-M4", "国内直连", "多模态API"]
+    },
+    {
+      "id": "v-deepseek-cn",
+      "name": "DeepSeek 官网 & 开放平台",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "高性价比",
+      "desc": "深度求索官方国内对话入口与 API 控制台，体验 DeepSeek-V4.1-Flash 系列高速推理与极低单价 Token 计费。",
+      "url": "https://chat.deepseek.com/",
+      "secondaryUrl": "https://platform.deepseek.com/",
+      "secondaryLabel": "API 控制台",
+      "tags": ["DeepSeek", "国内直连", "OpenAI兼容"]
+    },
+    {
+      "id": "v-aliyun-bailian",
+      "name": "阿里云百炼 / 通义千问 Qwen",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "新人免费额度",
+      "desc": "通义千问 Qwen4-Max 与 Qwen4-35B-A3B 官方云平台，新用户享有主力模型专项免费 Token 额度（90 天有效），稳定可靠。",
+      "url": "https://bailian.console.aliyun.com/",
+      "secondaryUrl": "https://chat.qwen.ai/",
+      "secondaryLabel": "Qwen 网页版",
+      "tags": ["Qwen4", "免费Token", "企业级稳定"]
+    },
+    {
+      "id": "v-siliconflow",
+      "name": "硅基流动 SiliconFlow",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "新人2000万Token",
+      "desc": "国内开发者口碑极高的开源大模型推理聚合平台，注册即赠约 2,000 万 Token 通用额度，一站接入 DeepSeek/Qwen/GLM 等热门模型。",
+      "url": "https://siliconflow.cn/",
+      "tags": ["聚合API", "免费额度", "OpenAI兼容"]
+    },
+    {
+      "id": "v-modelscope",
+      "name": "魔搭社区 ModelScope",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "每日2000次免费",
+      "desc": "国内最大的开源模型托管与推理社区，提供国内高速权重下载及每日约 2,000 次免费 API-Inference 推理调用。",
+      "url": "https://modelscope.cn/models",
+      "tags": ["每日免费", "高速镜像", "开源社区"]
+    },
+    {
+      "id": "v-kimi-cn",
+      "name": "Kimi / 月之暗面开放平台",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "长文本强项",
+      "desc": "Kimi K3.1 Pro 官方中文体验与开发者 API 平台，在中文长文档阅读、视觉截图理解与代码修复上口碑优异。",
+      "url": "https://kimi.moonshot.cn/",
+      "secondaryUrl": "https://platform.moonshot.cn/",
+      "secondaryLabel": "开放平台",
+      "tags": ["Kimi-K3.1", "长上下文", "国内直连"]
+    },
+    {
+      "id": "v-zhipu-cn",
+      "name": "智谱清言 / BigModel 开放平台",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "GLM 全系",
+      "desc": "智谱 GLM-5 / GLM-5.3 Flash 官方国内平台，提供友好免费层与极速 Flash 模型接口，适合高校项目与日常助手。",
+      "url": "https://open.bigmodel.cn/",
+      "secondaryUrl": "https://chatglm.cn/",
+      "secondaryLabel": "智谱清言",
+      "tags": ["GLM系列", "免费Flash", "国内直连"]
+    },
+    {
+      "id": "v-volc-ark",
+      "name": "火山方舟（字节跳动豆包大模型）",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "高并发吞吐",
+      "desc": "字节跳动旗下大模型服务平台，提供 Doubao-Seed 等主力模型新人免费试用额度与极速推理加速。",
+      "url": "https://www.volcengine.com/product/ark",
+      "tags": ["豆包Seed", "免费试用", "高吞吐"]
+    },
+    {
+      "id": "v-stepfun-cn",
+      "name": "阶跃星辰 StepFun",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "Step 5 上新",
+      "desc": "阶跃星辰新一代旗舰基座 Step 5 官方站，主打高参数效率的代码工程与专业 Agent 能力。",
+      "url": "https://www.stepfun.com/",
+      "tags": ["Step-5", "AI Coding", "国内直连"]
+    },
+    {
+      "id": "v-hunyuan-cn",
+      "name": "腾讯混元大模型",
+      "type": "domestic",
+      "typeLabel": "国产模型与 API",
+      "badge": "3D与多模态",
+      "desc": "腾讯混元文本、多模态与混元 3D 创作引擎官方入口，支持快速 3D 资产生成与中文生态集成。",
+      "url": "https://hunyuan.tencent.com/",
+      "tags": ["混元3D", "腾讯生态", "国内直连"]
+    },
+    {
       "id": "v-workbuddy",
       "name": "WorkBuddy（专属 2,000 积分入口）",
       "type": "coding",
       "typeLabel": "AI 工作台",
-      "badge": "推荐首选",
+      "badge": "福利推荐",
       "desc": "腾讯出品全场景 AI 桌面工作台，支持多模型切换、自动操作本地文件与一键全栈网页开发。新用户受邀完成首次对话立得 2,000 积分。",
       "url": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89",
       "secondaryUrl": "https://jasonsomelike.github.io/workbuddy-guide/",
@@ -591,7 +879,7 @@
       "name": "Cursor IDE",
       "type": "coding",
       "typeLabel": "AI 工作台",
-      "badge": "免费层可用",
+      "badge": "Hobby免费",
       "desc": "主流 AI 原生代码编辑器，Hobby 免费套餐提供月度 Tab 代码补全与基础 Agent 请求，适合日常可视化改代码。",
       "url": "https://www.cursor.com/",
       "tags": ["IDE", "Tab补全", "慢速池免费"]
@@ -599,82 +887,78 @@
     {
       "id": "v-aistudio",
       "name": "Google AI Studio",
-      "type": "api",
-      "typeLabel": "模型与 API",
-      "badge": "高性价比",
-      "desc": "面向开发者的 Gemini 4 调试与 API 实验台，提供友好的免费实验额度与百万级上下文体验。",
+      "type": "global",
+      "typeLabel": "海外与聚合",
+      "badge": "免费实验",
+      "desc": "谷歌官方 Gemini 4 调试与 API 实验台，提供友好的免费实验额度与百万级上下文体验。",
       "url": "https://aistudio.google.com/",
       "tags": ["Gemini-4", "1M上下文", "免费实验"]
     },
     {
       "id": "v-openrouter",
-      "name": "OpenRouter",
-      "type": "api",
-      "typeLabel": "模型与 API",
-      "badge": "一站聚合",
-      "desc": "统一 OpenAI 兼容接口聚合全球主流开源与闭源模型，实时查看全网调用量榜单与各家透明定价。",
-      "url": "https://openrouter.ai/",
-      "tags": ["多模型路由", "榜单", "透明计费"]
+      "name": "OpenRouter（模型总览 & 真实调用榜）",
+      "type": "global",
+      "typeLabel": "海外与聚合",
+      "badge": "全球聚合",
+      "desc": "统一 OpenAI 兼容接口聚合全球开源与闭源模型，并按真实 Token 消耗公布透明调用排行榜。",
+      "url": "https://openrouter.ai/rankings",
+      "secondaryUrl": "https://openrouter.ai/models",
+      "secondaryLabel": "全部模型",
+      "tags": ["调用量榜", "多模型路由", "透明定价"]
     },
     {
-      "id": "v-deepseek-gh",
-      "name": "DeepSeek 开源仓库（含 DeepInfer）",
+      "id": "v-deepinfer-gh",
+      "name": "DeepSeek DeepInfer 推理引擎",
       "type": "opensource",
-      "typeLabel": "开源生态",
-      "badge": "硬核必看",
-      "desc": "涵盖 DeepInfer 生产级推理引擎、FlashMLA、DeepGEMM 与 DeepEP 等全套高吞吐推理算子。",
-      "url": "https://github.com/deepseek-ai",
-      "tags": ["DeepInfer", "昇腾", "高性能算子"]
-    },
-    {
-      "id": "v-qwen-gh",
-      "name": "Qwen 通义千问开源生态",
-      "type": "opensource",
-      "typeLabel": "开源生态",
-      "badge": "Apache 2.0",
-      "desc": "包含 Qwen4-35B-A3B 等全尺寸开源权重、多模态视觉与语音模型，适合本地部署与微调实验。",
-      "url": "https://github.com/QwenLM",
-      "tags": ["Qwen4", "本地部署", "可商用"]
+      "typeLabel": "开源项目",
+      "badge": "昇腾+SM100",
+      "desc": "DeepSeek 开源的线上生产级大模型推理引擎，集成 FlashMLA、DeepGEMM 与 DeepEP 核心算子。",
+      "url": "https://github.com/deepseek-ai/DeepInfer",
+      "tags": ["DeepInfer", "昇腾", "高性能推理"]
     },
     {
       "id": "v-minimax-gh",
-      "name": "MiniMax 官方 GitHub",
+      "name": "MiniMax-M4 官方开源仓库",
       "type": "opensource",
-      "typeLabel": "开源生态",
-      "badge": "新发布",
-      "desc": "MiniMax M4 开源权重、技术报告与多模态推理参考实现。",
-      "url": "https://github.com/MiniMax-AI",
-      "tags": ["MiniMax-M4", "2.74T MoE", "技术报告"]
+      "typeLabel": "开源项目",
+      "badge": "2.74T MoE",
+      "desc": "MiniMax M4 开源权重、技术报告（MSA2 + MFlashKV）与部署指南官方仓库。",
+      "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+      "tags": ["MiniMax-M4", "技术报告", "MFlashKV"]
+    },
+    {
+      "id": "v-qwen4-gh",
+      "name": "Qwen4 & Qwen3-TTS 官方仓库",
+      "type": "opensource",
+      "typeLabel": "开源项目",
+      "badge": "Apache 2.0",
+      "desc": "通义千问 Qwen4-35B-A3B 本地甜点开源权重，以及支持 3 秒克隆与文字捏音色的 Qwen3-TTS。",
+      "url": "https://github.com/QwenLM/Qwen4",
+      "secondaryUrl": "https://github.com/QwenLM/Qwen3-TTS",
+      "secondaryLabel": "Qwen3-TTS",
+      "tags": ["Qwen4", "语音克隆", "可商用"]
+    },
+    {
+      "id": "v-browser-use",
+      "name": "browser-use 浏览器自动化智能体",
+      "type": "opensource",
+      "typeLabel": "开源项目",
+      "badge": "热门Agent",
+      "desc": "让大模型自主操控浏览器完成检索、填表与端到端任务的开源明星项目，常与 MCP 生态联动。",
+      "url": "https://github.com/browser-use/browser-use",
+      "tags": ["BrowserAgent", "自动化", "GitHub热门"]
     },
     {
       "id": "v-llamacpp",
-      "name": "llama.cpp",
+      "name": "llama.cpp & vLLM 推理双雄",
       "type": "opensource",
-      "typeLabel": "开源生态",
-      "badge": "本地标配",
-      "desc": "跨平台 C/C++ 本地推理引擎，第一时间支持 Qwen4 等最新 GGUF 量化模型，提供开箱即用的 OpenAI 兼容服务。",
+      "typeLabel": "开源项目",
+      "badge": "本地/集群",
+      "desc": "个人电脑离线跑 GGUF 量化模型选 llama.cpp，实验室与服务器高并发部署选 vLLM。",
       "url": "https://github.com/ggml-org/llama.cpp",
-      "tags": ["GGUF", "Mac/Win/Linux", "离线运行"]
-    },
-    {
-      "id": "v-vllm",
-      "name": "vLLM 推理服务框架",
-      "type": "opensource",
-      "typeLabel": "开源生态",
-      "badge": "生产引擎",
-      "desc": "实验室与生产集群最常用的开源高吞吐 LLM 服务引擎，原生支持 PagedAttention 与 MoE 模型加速。",
-      "url": "https://docs.vllm.ai/",
-      "tags": ["集群部署", "高并发", "开源"]
-    },
-    {
-      "id": "v-neurips",
-      "name": "NeurIPS 2026 & arXiv CS.AI",
-      "type": "research",
-      "typeLabel": "科研与学习",
-      "badge": "顶会追踪",
-      "desc": "第一时间追踪长程 Agent、强化学习后训练与多模态架构前沿论文。",
-      "url": "https://arxiv.org/list/cs.AI/recent",
-      "tags": ["顶会", "论文", "前沿趋势"]
+      "secondaryUrl": "https://docs.vllm.ai/",
+      "secondaryLabel": "vLLM 文档",
+      "tags": ["GGUF", "离线运行", "生产引擎"]
     },
     {
       "id": "v-missing",
@@ -685,21 +969,12 @@
       "desc": "大学计算机课程常缺的那一课：Shell、Git、调试与自动化，是驾驭一切 AI Coding 工具的底层护城河。",
       "url": "https://missing-semester-cn.github.io/",
       "tags": ["Git", "命令行", "免费课程"]
-    },
-    {
-      "id": "v-openai-news",
-      "name": "OpenAI / Anthropic / DeepMind 官方博客",
-      "type": "research",
-      "typeLabel": "科研与学习",
-      "badge": "一手信源",
-      "desc": "拒绝二手营销号情绪渲染，重要模型发布与安全公告一律回看官方一手技术文档与博客。",
-      "url": "https://blog.google/technology/google-deepmind/",
-      "tags": ["一手信源", "技术报告", "去噪"]
     }
   ],
   "matrix": {
     "scenarios": [
       { "id": "all", "label": "全部场景" },
+      { "id": "domestic", "label": "国内直连" },
       { "id": "coding", "label": "深度编码 / Agent" },
       { "id": "longctx", "label": "1M 长上下文" },
       { "id": "local", "label": "本地私有部署" },
@@ -709,42 +984,94 @@
     "models": [
       {
         "name": "MiniMax M4",
-        "vendor": "MiniMax",
-        "spec": "2.74T MoE · 66B 激活",
+        "vendor": "MiniMax（国内直连）",
+        "spec": "2.74T MoE · 66B 激活 · MFlashKV",
         "context": "1M",
-        "license": "开源权重 / API",
+        "license": "开源权重 / 国内API",
         "bestFor": "长程代码、原生多模态与高性价比 Agent 吞吐",
-        "cost": "极高性价比（~$0.8/$3.1）",
-        "scenarios": ["coding", "longctx", "value"]
+        "cost": "国内直连 · 极高性价比",
+        "linkUrl": "https://github.com/MiniMax-AI/MiniMax-M4",
+        "linkLabel": "仓库 ↗",
+        "altUrl": "https://www.minimax.cn/",
+        "altLabel": "国内站 ↗",
+        "scenarios": ["domestic", "coding", "longctx", "value"]
+      },
+      {
+        "name": "Step 5",
+        "vendor": "阶跃星辰（国内直连）",
+        "spec": "高效旗舰基座（<1T 参数）",
+        "context": "长上下文",
+        "license": "国内官网 / API",
+        "bestFor": "软件工程编码、知识工作 Agent 与高响应效率",
+        "cost": "高参数效率",
+        "linkUrl": "https://www.stepfun.com/",
+        "linkLabel": "官网 ↗",
+        "scenarios": ["domestic", "coding", "value"]
       },
       {
         "name": "Qwen4-35B-A3B",
-        "vendor": "Alibaba Qwen",
+        "vendor": "阿里通义千问（国内直连）",
         "spec": "35B MoE · 3B 激活",
         "context": "1M",
         "license": "Apache 2.0 开源",
         "bestFor": "24GB 显卡 / 32GB Mac 本地高速代码与长文档解析",
-        "cost": "免费本地部署",
-        "scenarios": ["local", "longctx", "value"]
+        "cost": "免费本地 / 百炼新人额度",
+        "linkUrl": "https://github.com/QwenLM/Qwen4",
+        "linkLabel": "仓库 ↗",
+        "altUrl": "https://openrouter.ai/qwen/qwen4-35b-a3b",
+        "altLabel": "模型页 ↗",
+        "scenarios": ["domestic", "local", "longctx", "value"]
       },
       {
         "name": "DeepSeek V4.1-Flash",
-        "vendor": "DeepSeek",
+        "vendor": "DeepSeek（国内直连）",
         "spec": "高吞吐 MoE + DeepInfer",
         "context": "128K–256K+",
-        "license": "开源推理生态 / API",
+        "license": "国内API / 开源推理",
         "bestFor": "高频终端 Coding Agent、批量处理与极速调用",
         "cost": "低成本主力",
-        "scenarios": ["coding", "value"]
+        "linkUrl": "https://platform.deepseek.com/",
+        "linkLabel": "平台 ↗",
+        "altUrl": "https://openrouter.ai/models?q=deepseek",
+        "altLabel": "模型页 ↗",
+        "scenarios": ["domestic", "coding", "value"]
+      },
+      {
+        "name": "Xing4.1-Preview",
+        "vendor": "中国电信星辰（昇腾全栈）",
+        "spec": "285B MoE · 17B 激活",
+        "context": "1M",
+        "license": "开源权重",
+        "bestFor": "国产算力私有部署、超长中文知识库与政企场景",
+        "cost": "开源自部署",
+        "linkUrl": "https://modelscope.cn/models",
+        "linkLabel": "魔搭 ↗",
+        "scenarios": ["domestic", "longctx", "local"]
+      },
+      {
+        "name": "Kimi K3.1 Pro",
+        "vendor": "月之暗面（国内直连）",
+        "spec": "多模态长上下文旗舰",
+        "context": "超长上下文",
+        "license": "国内官网 / API",
+        "bestFor": "中文长文研读、UI 截图理解与仓库修复 Agent",
+        "cost": "国内直连按量计费",
+        "linkUrl": "https://kimi.moonshot.cn/",
+        "linkLabel": "官网 ↗",
+        "altUrl": "https://openrouter.ai/models?q=kimi",
+        "altLabel": "模型页 ↗",
+        "scenarios": ["domestic", "coding", "longctx"]
       },
       {
         "name": "Gemini 4 Carbon / Neon",
         "vendor": "Google DeepMind",
         "spec": "旗舰多模态推理双档",
         "context": "1M",
-        "license": "API / Antigravity",
+        "license": "AI Studio / API",
         "bestFor": "Carbon 攻克前沿科研与硬核排障；Neon 适合工程主力",
         "cost": "AI Studio 有免费实验额度",
+        "linkUrl": "https://aistudio.google.com/",
+        "linkLabel": "AI Studio ↗",
         "scenarios": ["coding", "longctx", "research", "value"]
       },
       {
@@ -755,6 +1082,8 @@
         "license": "API / Codex / ChatGPT",
         "bestFor": "Astra 擅长深度架构设计；Sol 擅长快速全栈编码交付",
         "cost": "订阅或按量 API",
+        "linkUrl": "https://openrouter.ai/models?q=gpt",
+        "linkLabel": "模型页 ↗",
         "scenarios": ["coding", "research"]
       },
       {
@@ -765,17 +1094,9 @@
         "license": "API / Claude Code",
         "bestFor": "大型代码库重构、严苛代码审美与技术写作",
         "cost": "中高（需 Pro/Max 或 API）",
+        "linkUrl": "https://openrouter.ai/models?q=claude",
+        "linkLabel": "模型页 ↗",
         "scenarios": ["coding", "research"]
-      },
-      {
-        "name": "Qwen4-Max",
-        "vendor": "Alibaba Qwen",
-        "spec": "2.4T MoE · 71B 激活",
-        "context": "1M",
-        "license": "云端 API",
-        "bestFor": "中文复杂推理、长文档综合分析与高稳定性企业调用",
-        "cost": "国内直连高性价比",
-        "scenarios": ["longctx", "research", "value"]
       }
     ],
     "tools": [
@@ -784,10 +1105,10 @@
         "platform": "Win / Mac / Linux / 鸿蒙 / 小程序",
         "freeTier": "受邀完成首次对话领 2,000 积分（截至 12/31）",
         "models": "Auto + MiniMax / DeepSeek / GLM / Kimi / Hunyuan",
-        "bestFor": "零门槛全栈网页制作、自动操作本地文件与办公交付",
+        "bestFor": "国内直连零门槛全栈网页制作、自动操作本地文件与办公交付",
         "ctaUrl": "https://www.workbuddy.cn/events/invite?inviteCode=3n0m97xzuyfa89",
         "ctaLabel": "领 2,000 积分 ↗",
-        "scenarios": ["coding", "value"]
+        "scenarios": ["domestic", "coding", "value"]
       },
       {
         "name": "Codex",
@@ -811,6 +1132,8 @@
         "freeTier": "Hobby 永久免费（约 2,000 次 Tab 补全 + 慢速请求）",
         "models": "多厂商旗舰模型聚合",
         "bestFor": "日常可视化代码编辑、快速行内修改与中小型重构",
+        "ctaUrl": "https://www.cursor.com/",
+        "ctaLabel": "官网 ↗",
         "scenarios": ["coding", "value"]
       },
       {
@@ -823,25 +1146,92 @@
       }
     ]
   },
-  "pulse": {
-    "kpis": [
-      { "label": "收录高价值档案", "value": 18, "suffix": "篇", "hint": "覆盖 2026.11–12 一手动态" },
-      { "label": "核心 AI 时事追踪", "value": 9, "suffix": "起", "hint": "含 6 起 S 级行业节点" },
-      { "label": "精选工具与模型", "value": 12, "suffix": "项", "hint": "覆盖云端与本地部署" },
-      { "label": "受邀起手福利", "value": 2000, "suffix": "积分", "hint": "WorkBuddy 截至 12/31" }
+  "benchmarks": {
+    "intro": "与其看静态自制分数，不如直接查全球与中文社区公认的权威实时榜单。下表汇总 7 个高频选型榜单的评测机制、2026 年 12 月前排格局与防刷榜建议。",
+    "boards": [
+      {
+        "id": "b-lmarena",
+        "name": "LMArena（原 Chatbot Arena）",
+        "scope": "人类盲测总榜",
+        "tone": "seal",
+        "what": "全球百万用户匿名双盲对比投票生成的 Elo 排位，覆盖文本、代码、视觉与视频多模态，最贴近真实日常对话体感。",
+        "standing": "2026.12 前排：Gemini 4 Carbon / Argon、Claude Opus 5.5 / Fable、Meta Muse Wonder、GPT-6.2 领跑。",
+        "tip": "防坑提示：盲测偏爱排版精美、语气详尽的长回复，做严肃编程或事实核查时请搭配 SWE-bench 与 LiveBench 交叉看。",
+        "url": "https://lmarena.ai/",
+        "cta": "打开 LMArena 榜单 ↗"
+      },
+      {
+        "id": "b-aa",
+        "name": "Artificial Analysis",
+        "scope": "智能 · 速度 · 性价比",
+        "tone": "emerald",
+        "what": "将综合智能指数与实测吞吐速度（Tokens/s）、首字延迟（TTFT）及每百万 Token 价格放在同一坐标系对比，做 API 选型必查。",
+        "standing": "2026.12 前排：Claude Fable 5.2 与 GPT-6.2 Astra 领跑智能分，Gemini 4 紧追；阶跃星辰 Step 5 在万亿参数以下表现突出。",
+        "tip": "防坑提示：勾选“Open Weights”筛选可一眼对比开源权重与闭源 API 的真实性价比差距。",
+        "url": "https://artificialanalysis.ai/leaderboards/models",
+        "cta": "打开综合智能/价格榜 ↗"
+      },
+      {
+        "id": "b-swebench",
+        "name": "SWE-bench（Verified / Pro）",
+        "scope": "真实软件工程",
+        "tone": "cobalt",
+        "what": "从真实开源 GitHub 仓库抽取复杂 Issue，要求模型改完多文件代码并通过全部单元测试，是检验 Coding Agent 含金量的硬指标。",
+        "standing": "2026.12 前排：Claude Fable / Opus、GPT-6.2 Sol 及开源代表 DeepSeek V4 Pro 稳居前列。",
+        "tip": "防坑提示：同模型配不同 Agent 脚手架分数差距很大，对比时务必看清是单模型还是带特定 Harness 的成绩。",
+        "url": "https://www.swebench.com/",
+        "cta": "打开 SWE-bench 榜单 ↗"
+      },
+      {
+        "id": "b-livebench",
+        "name": "LiveBench 2.0",
+        "scope": "防污染客观榜",
+        "tone": "cobalt",
+        "what": "持续动态刷新题目（涵盖数学、编码、数据分析与长程 Agent），全部采用客观自动判分，专门克制“刷旧题库过拟合”。",
+        "standing": "2026.12 前排：Gemini 4 Neon 与 GPT-6.2 Astra 领跑总榜，Claude Fable 5.2 紧随其后。",
+        "tip": "防坑提示：当某新模型在发布会上宣称“超越所有对手”时，先来 LiveBench 看它的新题泛化表现最靠谱。",
+        "url": "https://livebench.ai/",
+        "cta": "打开 LiveBench 2.0 ↗"
+      },
+      {
+        "id": "b-openrouter",
+        "name": "OpenRouter Rankings",
+        "scope": "全球真实调用量",
+        "tone": "emerald",
+        "what": "不靠做题，而是直接统计全球百万开发者真金白银跑出来的生产 Token 消耗量与按编程语言/场景细分热度。",
+        "standing": "2026.12 趋势：DeepSeek V4.1 Flash、GLM 5.3 Flash 等高性价比模型霸榜总流量，Claude 与 GPT 系占领重度工程份额。",
+        "tip": "防坑提示：点进 Programming 分类可直观看到全球程序员眼下最愿意自掏腰包用的模型。",
+        "url": "https://openrouter.ai/rankings",
+        "cta": "查看真实调用量榜 ↗"
+      },
+      {
+        "id": "b-superclue",
+        "name": "SuperCLUE 中文大模型基准",
+        "scope": "中文综合与国产榜",
+        "tone": "amber",
+        "what": "聚焦中文语境与多语言综合通用智能、超长上下文检索与 Agent 执行，覆盖国内几乎全部主流闭源与开源模型。",
+        "standing": "2026.12 观察：海外锚点 Gemini 4 / GPT-6.1 居高，国产阵营 Kimi-K3.1-Pro、Qwen4-Max 与昇腾训练的 Xing4.1 表现抢眼。",
+        "tip": "防坑提示：做中文写作、国内政企文档或中文知识库检索选型时，中文基准比纯英文榜更有参考意义。",
+        "url": "https://www.superclueai.com/",
+        "cta": "打开 SuperCLUE 榜单 ↗"
+      },
+      {
+        "id": "b-opencompass",
+        "name": "OpenCompass（司南）",
+        "scope": "学术开源评测体系",
+        "tone": "cobalt",
+        "what": "由上海人工智能实验室维护的开源大模型综合评测平台，覆盖 100+ 学术与行业数据集，支持自建私有评测集一键复现。",
+        "standing": "持续跟踪 DeepSeek、Qwen、GLM、MiniMax 等国内外主流开源权重在标准学术切分上的演进曲线。",
+        "tip": "防坑提示：高校科研写论文或课题组自测微调模型，可直接拉取 OpenCompass 仓库跑标准评测脚本。",
+        "url": "https://github.com/open-compass/opencompass",
+        "cta": "打开 OpenCompass 仓库 ↗"
+      }
     ],
-    "tracks": [
-      { "name": "万亿稀疏 MoE 与百万上下文", "score": 96, "summary": "MiniMax M4、Qwen4 系列全面走向高稀疏比 + 1M 原生窗口" },
-      { "name": "多 Agent 自主编排与 Coding 工作台", "score": 93, "summary": "WorkBuddy / Codex / Antigravity 从补全迈向端到端验收" },
-      { "name": "国产算力与开源推理底座", "score": 88, "summary": "DeepInfer 昇腾生产代码开源、昇腾 950DT 深度协同优化" },
-      { "name": "长程可靠性与后量子安全边界", "score": 84, "summary": "OpenAI×Anthropic 联合发声，NeurIPS 聚焦防退化与 RLVR" },
-      { "name": "消费级本地高智商模型", "score": 80, "summary": "Qwen4-35B-A3B 仅 3B 激活把 1M 模型带进单卡桌面电脑" }
-    ],
-    "cadence": [
-      { "week": "11 月 W3", "count": 3, "highlight": "GPT-6.2 Astra / Sol 与 Qwen4-Max" },
-      { "week": "11 月 W4", "count": 4, "highlight": "Gemini 4 全系、Genie 4、Claude Fable 5.2" },
-      { "week": "12 月 W1 上半", "count": 5, "highlight": "DeepInfer 开源、MiniMax M4、Qwen4-35B-A3B" },
-      { "week": "12 月 W1 下半", "count": 6, "highlight": "OpenAI×Anthropic 联合声明、NeurIPS 2026" }
+    "recipes": [
+      { "goal": "选 AI 编程 / 修真实项目 Bug", "watch": "SWE-bench + OpenRouter Programming", "note": "先看真实多文件修复率，再看程序员实际付费留存。" },
+      { "goal": "选高性价比 API 跑批量任务", "watch": "Artificial Analysis + 硅基流动/百炼价目", "note": "把智能分、输出速度（TPS）和百万 Token 单价放到一起权衡。" },
+      { "goal": "判断新发布模型有没有「刷榜注水」", "watch": "LiveBench 2.0 + 自备 5 道真实题盲测", "note": "任何公开榜单都不如拿自己手头最难的 5 个真实任务跑一轮。" },
+      { "goal": "做中文写作、长文档与国内直连部署", "watch": "SuperCLUE + OpenCompass", "note": "优先核对中文语感、长上下文召回率及国内平台并发限频。" }
     ]
   }
 }

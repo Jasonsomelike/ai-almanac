@@ -6,6 +6,8 @@ const STORAGE_KEYS = {
   layout: "ai-almanac-layout",
 };
 
+const VALID_VIEWS = ["archive", "news", "vault", "matrix", "benchmarks"];
+
 const state = {
   data: null,
   view: "archive",
@@ -20,8 +22,8 @@ const state = {
   tag: null,
   sort: "priority",
   saved: new Set(),
-  drawerEntryId: null,
-  drawerList: [],
+  readerEntryId: null,
+  readerList: [],
   paletteIndex: 0,
   paletteItems: [],
   reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -83,30 +85,30 @@ const els = {
   cmdClearBtn: document.querySelector("#cmd-clear-btn"),
   cmdCloseBtn: document.querySelector("#cmd-close-btn"),
   cmdResults: document.querySelector("#cmd-results"),
-  detailDrawer: document.querySelector("#detail-drawer"),
-  drawerPanel: document.querySelector("#drawer-panel"),
-  drawerScroll: document.querySelector("#drawer-scroll"),
-  drawerSource: document.querySelector("#drawer-source"),
-  drawerBadge: document.querySelector("#drawer-badge"),
-  drawerImpact: document.querySelector("#drawer-impact"),
-  drawerBookmarkBtn: document.querySelector("#drawer-bookmark-btn"),
-  drawerCloseBtn: document.querySelector("#drawer-close-btn"),
-  drawerTitle: document.querySelector("#drawer-title"),
-  drawerSummary: document.querySelector("#drawer-summary"),
-  drawerCaveat: document.querySelector("#drawer-caveat"),
-  drawerCaveatText: document.querySelector("#drawer-caveat-text"),
-  drawerDetails: document.querySelector("#drawer-details"),
-  drawerCopyBox: document.querySelector("#drawer-copy-box"),
-  drawerCopyLabel: document.querySelector("#drawer-copy-label"),
-  drawerCopyBtn: document.querySelector("#drawer-copy-btn"),
-  drawerCopyValue: document.querySelector("#drawer-copy-value"),
-  drawerLinksSection: document.querySelector("#drawer-links-section"),
-  drawerLinks: document.querySelector("#drawer-links"),
-  drawerTags: document.querySelector("#drawer-tags"),
-  drawerPrevBtn: document.querySelector("#drawer-prev-btn"),
-  drawerNextBtn: document.querySelector("#drawer-next-btn"),
-  drawerDate: document.querySelector("#drawer-date"),
-  drawerShareBtn: document.querySelector("#drawer-share-btn"),
+  detailReader: document.querySelector("#detail-reader"),
+  readerModal: document.querySelector("#reader-modal"),
+  readerScroll: document.querySelector("#reader-scroll"),
+  readerSource: document.querySelector("#reader-source"),
+  readerBadge: document.querySelector("#reader-badge"),
+  readerImpact: document.querySelector("#reader-impact"),
+  readerBookmarkBtn: document.querySelector("#reader-bookmark-btn"),
+  readerCloseBtn: document.querySelector("#reader-close-btn"),
+  readerTitle: document.querySelector("#reader-title"),
+  readerSummary: document.querySelector("#reader-summary"),
+  readerCaveat: document.querySelector("#reader-caveat"),
+  readerCaveatText: document.querySelector("#reader-caveat-text"),
+  readerDetails: document.querySelector("#reader-details"),
+  readerCopyBox: document.querySelector("#reader-copy-box"),
+  readerCopyLabel: document.querySelector("#reader-copy-label"),
+  readerCopyBtn: document.querySelector("#reader-copy-btn"),
+  readerCopyValue: document.querySelector("#reader-copy-value"),
+  readerLinksSection: document.querySelector("#reader-links-section"),
+  readerLinks: document.querySelector("#reader-links"),
+  readerTags: document.querySelector("#reader-tags"),
+  readerPrevBtn: document.querySelector("#reader-prev-btn"),
+  readerNextBtn: document.querySelector("#reader-next-btn"),
+  readerDate: document.querySelector("#reader-date"),
+  readerShareBtn: document.querySelector("#reader-share-btn"),
   toast: document.querySelector("#toast"),
 };
 
@@ -213,8 +215,8 @@ function toggleSave(id) {
     showToast("已加入我的收藏");
   }
   persistSaved();
-  if (state.drawerEntryId === id) {
-    els.drawerBookmarkBtn.classList.toggle("is-saved", state.saved.has(id));
+  if (state.readerEntryId === id) {
+    els.readerBookmarkBtn.classList.toggle("is-saved", state.saved.has(id));
   }
   renderActiveView(false);
 }
@@ -260,7 +262,6 @@ function initGSAPMotion() {
       const { finePointer, reduceMotion } = ctx.conditions;
       state.reduceMotion = reduceMotion;
 
-      // Top scroll progress hairline
       if (window.ScrollTrigger && els.readingProgressBar) {
         if (progressTrigger) progressTrigger.kill();
         const tween = window.gsap.to(els.readingProgressBar, {
@@ -276,7 +277,6 @@ function initGSAPMotion() {
         progressTrigger = tween.scrollTrigger;
       }
 
-      // Spotlight cursor glow with gsap.quickTo()
       const cleanups = [];
       if (finePointer && !reduceMotion) {
         document.querySelectorAll("[data-spotlight-card]").forEach((card) => {
@@ -314,7 +314,7 @@ function runHeroIntro() {
   tl.fromTo(
     ".bento-featured, .bento-pulse, .bento-workbuddy",
     { y: 18, autoAlpha: 0 },
-    { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.08, clearProps: "transform,opacity,visibility" }
+    { y: 0, autoAlpha: 1, duration: 0.52, stagger: 0.08, clearProps: "transform,opacity,visibility" }
   );
 
   counters.forEach((el) => {
@@ -322,8 +322,8 @@ function runHeroIntro() {
     const proxy = { val: 0 };
     window.gsap.to(proxy, {
       val: target,
-      duration: 0.9,
-      delay: 0.15,
+      duration: 0.85,
+      delay: 0.12,
       ease: "power2.out",
       onUpdate: () => {
         el.textContent = String(Math.round(proxy.val));
@@ -343,7 +343,6 @@ function setupTicker() {
       )
       .join("");
 
-  // Duplicate once for seamless loop
   els.tickerTrack.innerHTML = renderList(items) + renderList(items);
 
   if (tickerTween) {
@@ -354,7 +353,7 @@ function setupTicker() {
   if (hasGSAP() && !state.reduceMotion) {
     tickerTween = window.gsap.to(els.tickerTrack, {
       xPercent: -50,
-      duration: 38,
+      duration: 44,
       ease: "none",
       repeat: -1,
     });
@@ -406,14 +405,14 @@ function animateStageCards(selector) {
 
 /* Bento Spotlight */
 function renderBentoSpotlight() {
-  const { spotlight, entries, meta, newsStream, vault } = state.data;
+  const { spotlight, entries, meta, newsStream, vault, benchmarks } = state.data;
   const featured = entries.find((e) => e.id === spotlight.featuredEntryId) || entries[0];
   els.bentoKicker.textContent = spotlight.kicker;
   els.bentoHeadline.textContent = featured.title;
   els.bentoSummary.textContent = featured.summary;
   els.bentoReadBtn.dataset.openEntry = featured.id;
 
-  const kpiVals = [entries.length, newsStream.length, vault.length];
+  const kpiVals = [entries.length, newsStream.length, vault.length, benchmarks.boards.length];
   document.querySelectorAll("#bento-metrics [data-count-to]").forEach((node, idx) => {
     if (kpiVals[idx] !== undefined) node.dataset.countTo = String(kpiVals[idx]);
   });
@@ -440,13 +439,13 @@ function renderBentoSpotlight() {
 /* Sidebar Facets */
 function getCategoryIcon(name) {
   const icons = {
-    grid: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>',
-    spark: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z" stroke-linejoin="round"/></svg>',
-    radio: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="10" cy="10" r="2.2"/><path d="M6.4 13.6a5.1 5.1 0 0 1 0-7.2M13.6 6.4a5.1 5.1 0 0 1 0 7.2" stroke-linecap="round"/></svg>',
-    code: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 6L3 10L7 14M13 6L17 10L13 14M11 4.5L9 15.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    book: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4.5 4.2C4.5 3.5 5.1 3 5.8 3H15.5V16.8H5.8C5.1 16.8 4.5 16.2 4.5 15.5V4.2Z"/><path d="M4.5 14H15.5"/></svg>',
-    gift: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3.2" y="7.5" width="13.6" height="9.3" rx="1.4"/><path d="M2.5 7.5H17.5M10 7.5V16.8M10 7.5C8.5 7.5 6.8 6.4 6.8 5.1C6.8 4.1 7.6 3.4 8.5 3.4C9.5 3.4 10 4.8 10 7.5ZM10 7.5C11.5 7.5 13.2 6.4 13.2 5.1C13.2 4.1 12.4 3.4 11.5 3.4C10.5 3.4 10 4.8 10 7.5Z"/></svg>',
-    shield: '<svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.6L16.2 5.2V9.8C16.2 13.6 13.5 16.4 10 17.6C6.5 16.4 3.8 13.6 3.8 9.8V5.2L10 2.6Z" stroke-linejoin="round"/></svg>',
+    grid: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>',
+    spark: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.5L12.1 7.9L17.5 10L12.1 12.1L10 17.5L7.9 12.1L2.5 10L7.9 7.9L10 2.5Z" stroke-linejoin="round"/></svg>',
+    radio: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="10" cy="10" r="2.2"/><path d="M6.4 13.6a5.1 5.1 0 0 1 0-7.2M13.6 6.4a5.1 5.1 0 0 1 0 7.2" stroke-linecap="round"/></svg>',
+    code: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M7 6L3 10L7 14M13 6L17 10L13 14M11 4.5L9 15.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4.5 4.2C4.5 3.5 5.1 3 5.8 3H15.5V16.8H5.8C5.1 16.8 4.5 16.2 4.5 15.5V4.2Z"/><path d="M4.5 14H15.5"/></svg>',
+    gift: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3.2" y="7.5" width="13.6" height="9.3" rx="1.4"/><path d="M2.5 7.5H17.5M10 7.5V16.8M10 7.5C8.5 7.5 6.8 6.4 6.8 5.1C6.8 4.1 7.6 3.4 8.5 3.4C9.5 3.4 10 4.8 10 7.5ZM10 7.5C11.5 7.5 13.2 6.4 13.2 5.1C13.2 4.1 12.4 3.4 11.5 3.4C10.5 3.4 10 4.8 10 7.5Z"/></svg>',
+    shield: '<svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M10 2.6L16.2 5.2V9.8C16.2 13.6 13.5 16.4 10 17.6C6.5 16.4 3.8 13.6 3.8 9.8V5.2L10 2.6Z" stroke-linejoin="round"/></svg>',
   };
   return icons[name] || icons.grid;
 }
@@ -456,7 +455,7 @@ function renderSidebar() {
   const needsSidebar = ["archive", "news", "vault"].includes(state.view);
   els.appShell.classList.toggle("no-sidebar", !needsSidebar);
   els.bentoSpotlight.classList.toggle("hidden", state.view !== "archive");
-  els.workspaceBar.classList.toggle("hidden", state.view === "matrix" || state.view === "pulse");
+  els.workspaceBar.classList.toggle("hidden", state.view === "matrix" || state.view === "benchmarks");
   els.archiveControls.classList.toggle("hidden", state.view !== "archive");
   els.freshnessPill.classList.toggle("hidden", state.view !== "archive");
 
@@ -488,9 +487,10 @@ function renderSidebar() {
     activeVal = state.vaultType;
     const typeMap = [
       { id: "all", label: "全部资源", icon: "grid" },
+      { id: "domestic", label: "国产模型与 API", icon: "spark" },
       { id: "coding", label: "AI 工作台", icon: "code" },
-      { id: "api", label: "模型与 API", icon: "spark" },
-      { id: "opensource", label: "开源生态", icon: "book" },
+      { id: "global", label: "海外与聚合", icon: "radio" },
+      { id: "opensource", label: "开源项目", icon: "book" },
       { id: "research", label: "科研与学习", icon: "shield" },
     ];
     facets = typeMap.map((t) => ({
@@ -558,12 +558,11 @@ function getFilteredEntries() {
 }
 
 function renderFilterUI() {
-  // Tag pills inside filter popover
   const tagCounts = new Map();
   state.data.entries.forEach((e) =>
     e.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) || 0) + 1))
   );
-  const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16);
+  const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18);
   els.tagPills.innerHTML = topTags
     .map(
       ([tag]) =>
@@ -583,19 +582,16 @@ function renderFilterUI() {
   els.filterActiveBadge.classList.toggle("hidden", activeCount === 0);
   els.filterToggleBtn.classList.toggle("active", activeCount > 0);
 
-  // Layout buttons
   els.layoutSwitcher.querySelectorAll(".layout-btn").forEach((btn) => {
     const active = btn.dataset.layout === state.layout;
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
 
-  // Sort label
   const sortLabels = { priority: "默认", newest: "最新", oldest: "最早" };
   els.sortLabel.textContent = sortLabels[state.sort] || "默认";
   els.sortMenu.querySelectorAll(".menu-item").forEach((b) => b.classList.toggle("active", b.dataset.sort === state.sort));
 
-  // Active chips strip
   const chips = [];
   if (state.scope === "today") chips.push({ label: "范围：今日上新", clear: "scope" });
   if (state.scope === "saved") chips.push({ label: "范围：我的收藏", clear: "scope" });
@@ -639,7 +635,7 @@ function renderCardHTML(entry) {
           <div class="card-top-right">
             <span class="tone-pill ${tone}">${escapeHtml(entry.badge)}</span>
             <button type="button" class="card-bookmark ${saved ? "is-saved" : ""}" data-save-id="${escapeHtml(entry.id)}" data-stop-card aria-label="${saved ? "取消收藏" : "收藏"}">
-              <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
+              <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
             </button>
           </div>
         </div>
@@ -654,7 +650,7 @@ function renderCardHTML(entry) {
             .join("")}
         </div>
         <div class="card-foot" style="margin-top:11px">
-          <div class="card-quick-links">${quickLinks || "<span>点击展开深读抽屉 →</span>"}</div>
+          <div class="card-quick-links">${quickLinks || "<span>点击展开深读弹窗 →</span>"}</div>
           <div class="card-date-wrap">
             ${entry.isToday ? '<span class="today-tag">今日</span>' : ""}
             <span class="mono">${escapeHtml(entry.date)}</span>
@@ -666,7 +662,7 @@ function renderCardHTML(entry) {
 
 function renderArchiveView(animate = true) {
   const list = getFilteredEntries();
-  state.drawerList = list;
+  state.readerList = list;
   renderFilterUI();
 
   if (!list.length) {
@@ -696,7 +692,7 @@ function renderArchiveView(animate = true) {
                 <div class="almanac-row-sub">${escapeHtml(e.summary)}</div>
               </div>
               <button type="button" class="card-bookmark ${saved ? "is-saved" : ""}" data-save-id="${escapeHtml(e.id)}" data-stop-card aria-label="收藏">
-                <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
+                <svg class="icon-sm" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 3.2H14.5C15.1 3.2 15.5 3.6 15.5 4.2V16.8L10 13.5L4.5 16.8V4.2C4.5 3.6 4.9 3.2 5.5 3.2Z" stroke-linejoin="round"/></svg>
               </button>
             </div>`;
           })
@@ -730,15 +726,15 @@ function renderNewsView(animate = true) {
   if (state.newsTrack !== "all") {
     list = list.filter((n) => n.track === state.newsTrack);
   }
-  state.drawerList = list.map((n) => state.data.entries.find((e) => e.id === n.entryId)).filter(Boolean);
+  state.readerList = list.map((n) => state.data.entries.find((e) => e.id === n.entryId)).filter(Boolean);
 
   els.viewStage.innerHTML = `
     <div class="news-hero-strip">
       <div>
-        <h2>AI 时事快报 · 2026 岁末脉冲</h2>
-        <p>持续追踪大模型重磅发布、开源推理引擎、AI Coding 格局与安全治理一线节点；点击任意快讯直达深读拆解。</p>
+        <h2>AI 时事快报 · 2026 岁末脉搏</h2>
+        <p>纯净收录大模型发布、国产算力开源、多模态视听、科研顶会与安全治理动态（无广告混入）；点击任意快讯展开居中深读。</p>
       </div>
-      <span class="seal-pill">共 ${list.length} 条关键事件</span>
+      <span class="seal-pill">共 ${list.length} 条行业动态</span>
     </div>
     <div class="news-stream">
       ${list
@@ -816,7 +812,7 @@ function renderMatrixView(animate = true) {
   els.viewStage.innerHTML = `
     <div class="matrix-controls">
       <div class="matrix-tabs" role="tablist">
-        <button type="button" class="matrix-tab ${isModels ? "active" : ""}" data-matrix-tab="models">2026.12 旗舰模型矩阵</button>
+        <button type="button" class="matrix-tab ${isModels ? "active" : ""}" data-matrix-tab="models">2026.12 国内外旗舰模型</button>
         <button type="button" class="matrix-tab ${!isModels ? "active" : ""}" data-matrix-tab="tools">AI Coding 工具选型</button>
       </div>
       <div class="scenario-chips">
@@ -832,13 +828,20 @@ function renderMatrixView(animate = true) {
       ${
         isModels
           ? `<table class="matrix-table">
-              <thead><tr><th>模型</th><th>架构与规格</th><th>上下文</th><th>开放与接入</th><th>最适用场景</th><th>成本特征</th></tr></thead>
+              <thead><tr><th>模型与精确直达</th><th>架构与规格</th><th>上下文</th><th>开放与接入</th><th>最适用场景</th><th>成本特征</th></tr></thead>
               <tbody>
                 ${rows
                   .map(
                     (m) => `
                   <tr class="matrix-row">
-                    <td><div class="matrix-name">${escapeHtml(m.name)}</div><div class="matrix-vendor">${escapeHtml(m.vendor)}</div></td>
+                    <td>
+                      <div class="matrix-name">${escapeHtml(m.name)}</div>
+                      <div class="matrix-vendor">${escapeHtml(m.vendor)}</div>
+                      <div class="matrix-links">
+                        ${m.linkUrl ? `<a class="inline-link" href="${escapeHtml(m.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.linkLabel)}</a>` : ""}
+                        ${m.altUrl ? `<a class="inline-link" href="${escapeHtml(m.altUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.altLabel)}</a>` : ""}
+                      </div>
+                    </td>
                     <td>${escapeHtml(m.spec)}</td>
                     <td class="mono">${escapeHtml(m.context)}</td>
                     <td><span class="tone-pill tone-cobalt">${escapeHtml(m.license)}</span></td>
@@ -879,78 +882,54 @@ function renderMatrixView(animate = true) {
   if (animate) animateStageCards(".matrix-row");
 }
 
-function renderPulseView(animate = true) {
-  const { kpis, tracks, cadence } = state.data.pulse;
+function renderBenchmarksView(animate = true) {
+  const { intro, boards, recipes } = state.data.benchmarks;
   els.viewStage.innerHTML = `
-    <div class="pulse-kpis">
-      ${kpis
+    <div class="news-hero-strip">
+      <div>
+        <h2>权威大模型排行榜与基准导航</h2>
+        <p>${escapeHtml(intro)}</p>
+      </div>
+      <span class="seal-pill">收录 ${boards.length} 大一手榜单</span>
+    </div>
+    <div class="bench-grid">
+      ${boards
         .map(
-          (k) => `
-        <div class="kpi-card">
-          <div class="kpi-label">${escapeHtml(k.label)}</div>
-          <div class="kpi-num mono"><em style="font-style:normal" data-pulse-count="${k.value}">${k.value}</em><span>${escapeHtml(k.suffix)}</span></div>
-          <div class="kpi-hint">${escapeHtml(k.hint)}</div>
-        </div>`
+          (b) => `
+        <article class="bench-card">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="bench-head">
+              <h3 class="bench-title">${escapeHtml(b.name)}</h3>
+              <span class="tone-pill tone-${escapeHtml(b.tone || "emerald")}">${escapeHtml(b.scope)}</span>
+            </div>
+            <p class="bench-what">${escapeHtml(b.what)}</p>
+            <div class="bench-standing">${escapeHtml(b.standing)}</div>
+            <p class="bench-tip">${escapeHtml(b.tip)}</p>
+          </div>
+          <div class="bench-foot">
+            <a class="btn btn-ink" style="height:33px;font-size:12.5px" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.cta)}</a>
+            <button type="button" class="inline-link" data-copy-url="${escapeHtml(b.url)}">复制榜址</button>
+          </div>
+        </article>`
         )
         .join("")}
     </div>
-    <div class="pulse-grid">
-      <section class="pulse-panel">
-        <h3>2026 Q4 核心赛道热度指数</h3>
-        <div class="track-bars">
-          ${tracks
-            .map(
-              (tr) => `
-            <div>
-              <div class="track-row-top"><span>${escapeHtml(tr.name)}</span><span class="mono">${tr.score} / 100</span></div>
-              <div class="track-bar-bg"><div class="track-bar-fill" data-bar-score="${tr.score}" style="width:${tr.score}%"></div></div>
-              <div class="track-sub">${escapeHtml(tr.summary)}</div>
-            </div>`
-            )
-            .join("")}
-        </div>
-      </section>
-      <section class="pulse-panel">
-        <h3>近 4 周重磅节点密度</h3>
-        <div class="cadence-list">
-          ${cadence
-            .map(
-              (c) => `
-            <div class="cadence-item">
-              <span class="cadence-week mono">${escapeHtml(c.week)}</span>
-              <span class="cadence-text">${escapeHtml(c.highlight)}</span>
-              <span class="cadence-count mono">${c.count}起</span>
-            </div>`
-            )
-            .join("")}
-        </div>
-      </section>
-    </div>`;
-
-  if (animate && hasGSAP() && !state.reduceMotion) {
-    window.gsap.fromTo(
-      ".kpi-card, .pulse-panel",
-      { y: 16, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.48, stagger: 0.06, ease: "power2.out", clearProps: "transform,opacity,visibility" }
-    );
-    els.viewStage.querySelectorAll("[data-pulse-count]").forEach((node) => {
-      const target = Number(node.dataset.pulseCount || 0);
-      const proxy = { v: 0 };
-      window.gsap.to(proxy, {
-        v: target,
-        duration: 0.85,
-        ease: "power2.out",
-        onUpdate: () => {
-          node.textContent = String(Math.round(proxy.v));
-        },
-      });
-    });
-    window.gsap.fromTo(
-      ".track-bar-fill",
-      { scaleX: 0 },
-      { scaleX: 1, duration: 0.85, stagger: 0.08, ease: "power3.out", clearProps: "transform" }
-    );
-  }
+    <section class="recipe-panel">
+      <h3>选模型该看哪张榜？速查对照</h3>
+      <div class="recipe-grid">
+        ${recipes
+          .map(
+            (r) => `
+          <div class="recipe-item">
+            <div class="recipe-goal">${escapeHtml(r.goal)}</div>
+            <span class="recipe-watch">优先看：${escapeHtml(r.watch)}</span>
+            <p class="recipe-note">${escapeHtml(r.note)}</p>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </section>`;
+  if (animate) animateStageCards(".bench-card, .recipe-panel");
 }
 
 function renderActiveView(animate = true) {
@@ -960,11 +939,11 @@ function renderActiveView(animate = true) {
   else if (state.view === "news") renderNewsView(animate);
   else if (state.view === "vault") renderVaultView(animate);
   else if (state.view === "matrix") renderMatrixView(animate);
-  else if (state.view === "pulse") renderPulseView(animate);
+  else if (state.view === "benchmarks") renderBenchmarksView(animate);
 }
 
 function switchView(nextView, pushHash = true) {
-  if (!["archive", "news", "vault", "matrix", "pulse"].includes(nextView)) return;
+  if (!VALID_VIEWS.includes(nextView)) return;
   state.view = nextView;
   closePopovers();
   renderActiveView(true);
@@ -976,115 +955,123 @@ function switchView(nextView, pushHash = true) {
   }
 }
 
-/* Reading Drawer */
-function openDrawer(entryId) {
+/* Centered Editorial Reading Modal */
+function openReader(entryId) {
   const entry = state.data.entries.find((e) => e.id === entryId);
   if (!entry) return;
-  state.drawerEntryId = entry.id;
-  if (!state.drawerList.length || !state.drawerList.some((e) => e.id === entry.id)) {
-    state.drawerList = state.data.entries;
+  state.readerEntryId = entry.id;
+  if (!state.readerList.length || !state.readerList.some((e) => e.id === entry.id)) {
+    state.readerList = state.data.entries;
   }
 
-  els.drawerSource.textContent = entry.source;
-  els.drawerBadge.textContent = entry.badge;
-  els.drawerBadge.className = `tone-pill tone-${entry.badgeTone || "emerald"}`;
-  els.drawerImpact.textContent = `${entry.impact} 级关注`;
-  els.drawerBookmarkBtn.classList.toggle("is-saved", state.saved.has(entry.id));
+  els.readerSource.textContent = entry.source;
+  els.readerBadge.textContent = entry.badge;
+  els.readerBadge.className = `tone-pill tone-${entry.badgeTone || "emerald"}`;
+  els.readerImpact.textContent = `${entry.impact} 级关注`;
+  els.readerBookmarkBtn.classList.toggle("is-saved", state.saved.has(entry.id));
 
-  els.drawerTitle.textContent = entry.title;
-  els.drawerSummary.textContent = entry.summary;
+  els.readerTitle.textContent = entry.title;
+  els.readerSummary.textContent = entry.summary;
 
   if (entry.caveat) {
-    els.drawerCaveat.classList.remove("hidden");
-    els.drawerCaveatText.textContent = entry.caveat;
+    els.readerCaveat.classList.remove("hidden");
+    els.readerCaveatText.textContent = entry.caveat;
   } else {
-    els.drawerCaveat.classList.add("hidden");
+    els.readerCaveat.classList.add("hidden");
   }
 
-  els.drawerDetails.innerHTML = (entry.details || [])
+  els.readerDetails.innerHTML = (entry.details || [])
     .map((line) => `<li>${escapeHtml(line)}</li>`)
     .join("");
 
   if (entry.copyBox) {
-    els.drawerCopyBox.classList.remove("hidden");
-    els.drawerCopyLabel.textContent = entry.copyBox.label;
-    els.drawerCopyValue.textContent = entry.copyBox.value;
+    els.readerCopyBox.classList.remove("hidden");
+    els.readerCopyLabel.textContent = entry.copyBox.label;
+    els.readerCopyValue.textContent = entry.copyBox.value;
   } else {
-    els.drawerCopyBox.classList.add("hidden");
+    els.readerCopyBox.classList.add("hidden");
   }
 
   if (entry.links && entry.links.length) {
-    els.drawerLinksSection.classList.remove("hidden");
-    els.drawerLinks.innerHTML = entry.links
+    els.readerLinksSection.classList.remove("hidden");
+    els.readerLinks.innerHTML = entry.links
       .map(
         (l) =>
           `<a class="btn ${l.primary ? "btn-accent" : "btn-ghost"}" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
       )
       .join("");
   } else {
-    els.drawerLinksSection.classList.add("hidden");
+    els.readerLinksSection.classList.add("hidden");
   }
 
-  els.drawerTags.innerHTML = (entry.tags || [])
-    .map((t) => `<button type="button" class="tag-pill" data-drawer-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
+  els.readerTags.innerHTML = (entry.tags || [])
+    .map((t) => `<button type="button" class="tag-pill" data-reader-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
     .join("");
 
-  els.drawerDate.textContent = entry.date;
-  els.drawerScroll.scrollTop = 0;
+  els.readerDate.textContent = entry.date;
+  els.readerScroll.scrollTop = 0;
 
-  const idx = state.drawerList.findIndex((e) => e.id === entry.id);
-  els.drawerPrevBtn.disabled = idx <= 0;
-  els.drawerNextBtn.disabled = idx < 0 || idx >= state.drawerList.length - 1;
+  const idx = state.readerList.findIndex((e) => e.id === entry.id);
+  els.readerPrevBtn.disabled = idx <= 0;
+  els.readerNextBtn.disabled = idx < 0 || idx >= state.readerList.length - 1;
 
-  const wasHidden = els.detailDrawer.classList.contains("hidden");
-  els.detailDrawer.classList.remove("hidden");
+  const wasHidden = els.detailReader.classList.contains("hidden");
+  els.detailReader.classList.remove("hidden");
   document.body.classList.add("modal-open");
 
   if (wasHidden && hasGSAP() && !state.reduceMotion) {
-    window.gsap.fromTo(els.detailDrawer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.22, overwrite: "auto" });
-    window.gsap.fromTo(
-      els.drawerPanel,
-      { xPercent: 100 },
-      { xPercent: 0, duration: 0.34, ease: "power3.out", overwrite: "auto", clearProps: "transform" }
-    );
+    const isMobileSheet = window.matchMedia("(max-width: 600px)").matches;
+    window.gsap.fromTo(els.detailReader, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, overwrite: "auto" });
+    if (isMobileSheet) {
+      window.gsap.fromTo(
+        els.readerModal,
+        { yPercent: 100 },
+        { yPercent: 0, duration: 0.34, ease: "power3.out", overwrite: "auto", clearProps: "transform" }
+      );
+    } else {
+      window.gsap.fromTo(
+        els.readerModal,
+        { y: 20, scale: 0.96, autoAlpha: 0 },
+        { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity,visibility" }
+      );
+    }
   }
-  els.drawerCloseBtn.focus({ preventScroll: true });
+  els.readerCloseBtn.focus({ preventScroll: true });
 }
 
-function closeDrawer() {
-  if (els.detailDrawer.classList.contains("hidden")) return;
-  state.drawerEntryId = null;
+function closeReader() {
+  if (els.detailReader.classList.contains("hidden")) return;
+  state.readerEntryId = null;
   document.body.classList.remove("modal-open");
   if (hasGSAP() && !state.reduceMotion) {
-    window.gsap.to(els.drawerPanel, {
-      xPercent: 100,
-      duration: 0.24,
-      ease: "power2.in",
-      overwrite: "auto",
-    });
-    window.gsap.to(els.detailDrawer, {
+    const isMobileSheet = window.matchMedia("(max-width: 600px)").matches;
+    window.gsap.to(els.readerModal, isMobileSheet
+      ? { yPercent: 100, duration: 0.22, ease: "power2.in", overwrite: "auto" }
+      : { y: 12, scale: 0.97, autoAlpha: 0, duration: 0.18, ease: "power2.in", overwrite: "auto" }
+    );
+    window.gsap.to(els.detailReader, {
       autoAlpha: 0,
-      duration: 0.22,
+      duration: 0.2,
       overwrite: "auto",
       onComplete: () => {
-        els.detailDrawer.classList.add("hidden");
-        window.gsap.set([els.detailDrawer, els.drawerPanel], { clearProps: "all" });
+        els.detailReader.classList.add("hidden");
+        window.gsap.set([els.detailReader, els.readerModal], { clearProps: "all" });
       },
     });
   } else {
-    els.detailDrawer.classList.add("hidden");
+    els.detailReader.classList.add("hidden");
   }
 }
 
-function navigateDrawer(delta) {
-  if (!state.drawerEntryId || !state.drawerList.length) return;
-  const idx = state.drawerList.findIndex((e) => e.id === state.drawerEntryId);
-  const next = state.drawerList[idx + delta];
-  if (next) openDrawer(next.id);
+function navigateReader(delta) {
+  if (!state.readerEntryId || !state.readerList.length) return;
+  const idx = state.readerList.findIndex((e) => e.id === state.readerEntryId);
+  const next = state.readerList[idx + delta];
+  if (next) openReader(next.id);
 }
 
 function copyWeChatDigest() {
-  const entry = state.data.entries.find((e) => e.id === state.drawerEntryId);
+  const entry = state.data.entries.find((e) => e.id === state.readerEntryId);
   if (!entry) return;
   const lines = [
     `【${entry.badge}】${entry.title}`,
@@ -1108,7 +1095,7 @@ function buildSearchIndex(query) {
   state.data.entries.forEach((e) => {
     const hay = `${e.title} ${e.summary} ${e.tags.join(" ")} ${e.badge} ${e.source}`.toLowerCase();
     if (!q || hay.includes(q)) {
-      out.push({ kind: "档案", title: e.title, sub: `${e.date} · ${e.badge}`, action: () => openDrawer(e.id) });
+      out.push({ kind: "档案", title: e.title, sub: `${e.date} · ${e.badge}`, action: () => openReader(e.id) });
     }
   });
 
@@ -1116,6 +1103,13 @@ function buildSearchIndex(query) {
     const hay = `${v.name} ${v.desc} ${v.tags.join(" ")} ${v.typeLabel}`.toLowerCase();
     if (!q || hay.includes(q)) {
       out.push({ kind: "资源库", title: v.name, sub: v.typeLabel, action: () => window.open(v.url, "_blank", "noopener,noreferrer") });
+    }
+  });
+
+  state.data.benchmarks.boards.forEach((b) => {
+    const hay = `${b.name} ${b.scope} ${b.what} ${b.standing}`.toLowerCase();
+    if (!q || hay.includes(q)) {
+      out.push({ kind: "权威榜单", title: b.name, sub: b.scope, action: () => window.open(b.url, "_blank", "noopener,noreferrer") });
     }
   });
 
@@ -1134,7 +1128,7 @@ function buildSearchIndex(query) {
     }
   });
 
-  return out.slice(0, 14);
+  return out.slice(0, 16);
 }
 
 function renderPaletteResults() {
@@ -1144,7 +1138,7 @@ function renderPaletteResults() {
   state.paletteIndex = 0;
 
   if (!state.paletteItems.length) {
-    els.cmdResults.innerHTML = `<div style="padding:26px;text-align:center;color:var(--muted);font-size:13.5px">没有找到与「${escapeHtml(q)}」相关的档案或工具</div>`;
+    els.cmdResults.innerHTML = `<div style="padding:26px;text-align:center;color:var(--muted);font-size:13.5px">没有找到与「${escapeHtml(q)}」相关的档案、资源或榜单</div>`;
     return;
   }
 
@@ -1182,7 +1176,7 @@ function openPalette() {
 function closePalette() {
   if (els.cmdPalette.classList.contains("hidden")) return;
   els.cmdPalette.classList.add("hidden");
-  if (els.detailDrawer.classList.contains("hidden")) {
+  if (els.detailReader.classList.contains("hidden")) {
     document.body.classList.remove("modal-open");
   }
 }
@@ -1209,7 +1203,6 @@ function closePopovers() {
 
 /* Global Event Wiring */
 function bindEvents() {
-  // Brand home reset
   els.brandHome.addEventListener("click", (e) => {
     e.preventDefault();
     state.category = "all";
@@ -1219,7 +1212,6 @@ function bindEvents() {
     switchView("archive");
   });
 
-  // View switches (desktop + mobile)
   [els.viewSwitcher, els.mobileViewSwitcher].forEach((nav) => {
     nav.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-view]");
@@ -1233,26 +1225,22 @@ function bindEvents() {
     copyText(state.data.meta.workbuddyInviteUrl, "WorkBuddy 专属邀请链接已复制")
   );
 
-  // Theme toggle
   els.themeToggleBtn.addEventListener("click", () => {
     const next = document.documentElement.getAttribute("data-theme") === "obsidian" ? "paper" : "obsidian";
     applyTheme(next);
     showToast(next === "obsidian" ? "已切换至黑曜石深色主题" : "已切换至纸墨浅色主题");
   });
 
-  // Saved shortcut
   els.navSavedBtn.addEventListener("click", () => {
     state.scope = state.view === "archive" && state.scope === "saved" ? "all" : "saved";
     switchView("archive");
   });
 
-  // Freshness pill
   els.freshnessPill.addEventListener("click", () => {
     state.scope = state.scope === "today" ? "all" : "today";
     renderArchiveView(true);
   });
 
-  // Layout switcher
   els.layoutSwitcher.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-layout]");
     if (!btn) return;
@@ -1261,7 +1249,6 @@ function bindEvents() {
     renderArchiveView(true);
   });
 
-  // Filter / Sort / Mobile Category Popovers
   els.filterToggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const willOpen = els.filterPopover.classList.contains("hidden");
@@ -1292,7 +1279,6 @@ function bindEvents() {
     }
   });
 
-  // Scope / Impact / Tag / Sort inside popovers
   els.scopeSegmented.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-scope]");
     if (!btn) return;
@@ -1319,7 +1305,6 @@ function bindEvents() {
     renderArchiveView(true);
   });
 
-  // Delegated sidebar & mobile category click
   [els.sidebarFacets, els.mobileCatMenu].forEach((container) => {
     container.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-facet]");
@@ -1333,7 +1318,6 @@ function bindEvents() {
     });
   });
 
-  // Delegated document actions (cards, tags, save, clear chips, matrix tabs, copy URL)
   document.addEventListener("click", (e) => {
     const saveBtn = e.target.closest("[data-save-id]");
     if (saveBtn) {
@@ -1352,10 +1336,10 @@ function bindEvents() {
       return;
     }
 
-    const drawerTag = e.target.closest("[data-drawer-tag]");
-    if (drawerTag) {
-      state.tag = drawerTag.dataset.drawerTag;
-      closeDrawer();
+    const readerTag = e.target.closest("[data-reader-tag]");
+    if (readerTag) {
+      state.tag = readerTag.dataset.readerTag;
+      closeReader();
       switchView("archive");
       return;
     }
@@ -1378,7 +1362,7 @@ function bindEvents() {
 
     const copyUrlBtn = e.target.closest("[data-copy-url]");
     if (copyUrlBtn) {
-      copyText(copyUrlBtn.dataset.copyUrl, "资源链接已复制");
+      copyText(copyUrlBtn.dataset.copyUrl, "链接已复制");
       return;
     }
 
@@ -1399,33 +1383,32 @@ function bindEvents() {
 
     const openEl = e.target.closest("[data-open-entry]");
     if (openEl) {
-      openDrawer(openEl.dataset.openEntry);
+      openReader(openEl.dataset.openEntry);
     }
   });
 
-  // Keyboard support for opening cards
   els.viewStage.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       const card = e.target.closest("[data-open-entry]");
       if (card) {
         e.preventDefault();
-        openDrawer(card.dataset.openEntry);
+        openReader(card.dataset.openEntry);
       }
     }
   });
 
-  // Drawer controls
-  els.drawerCloseBtn.addEventListener("click", closeDrawer);
-  els.detailDrawer.addEventListener("click", (e) => {
-    if (e.target === els.detailDrawer) closeDrawer();
+  // Centered Reader Modal controls
+  els.readerCloseBtn.addEventListener("click", closeReader);
+  els.detailReader.addEventListener("click", (e) => {
+    if (e.target === els.detailReader) closeReader();
   });
-  els.drawerBookmarkBtn.addEventListener("click", () => {
-    if (state.drawerEntryId) toggleSave(state.drawerEntryId);
+  els.readerBookmarkBtn.addEventListener("click", () => {
+    if (state.readerEntryId) toggleSave(state.readerEntryId);
   });
-  els.drawerCopyBtn.addEventListener("click", () => copyText(els.drawerCopyValue.textContent, "已复制命令/链接"));
-  els.drawerPrevBtn.addEventListener("click", () => navigateDrawer(-1));
-  els.drawerNextBtn.addEventListener("click", () => navigateDrawer(1));
-  els.drawerShareBtn.addEventListener("click", copyWeChatDigest);
+  els.readerCopyBtn.addEventListener("click", () => copyText(els.readerCopyValue.textContent, "已复制命令/链接"));
+  els.readerPrevBtn.addEventListener("click", () => navigateReader(-1));
+  els.readerNextBtn.addEventListener("click", () => navigateReader(1));
+  els.readerShareBtn.addEventListener("click", copyWeChatDigest);
 
   // Command Palette controls
   els.cmdTriggerBtn.addEventListener("click", openPalette);
@@ -1475,14 +1458,14 @@ function bindEvents() {
       return;
     }
 
-    if (!els.detailDrawer.classList.contains("hidden")) {
+    if (!els.detailReader.classList.contains("hidden")) {
       if (e.key === "Escape") {
         e.preventDefault();
-        closeDrawer();
+        closeReader();
       } else if (e.key === "ArrowLeft") {
-        navigateDrawer(-1);
+        navigateReader(-1);
       } else if (e.key === "ArrowRight") {
-        navigateDrawer(1);
+        navigateReader(1);
       }
     }
   });
@@ -1490,11 +1473,11 @@ function bindEvents() {
 
 function applyInitialHash() {
   const hash = location.hash.replace(/^#/, "");
-  if (["archive", "news", "vault", "matrix", "pulse"].includes(hash)) {
+  if (VALID_VIEWS.includes(hash)) {
     state.view = hash;
   } else if (hash.startsWith("entry/")) {
     const id = hash.slice(6);
-    setTimeout(() => openDrawer(id), 120);
+    setTimeout(() => openReader(id), 120);
   }
 }
 
@@ -1504,7 +1487,7 @@ async function init() {
   bindEvents();
 
   try {
-    const res = await fetch("./data/almanac.json", { cache: "no-cache" });
+    const res = await fetch("./data/almanac.json?v=20261207c", { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
   } catch (err) {
